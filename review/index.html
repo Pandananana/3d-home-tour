@@ -45,7 +45,7 @@ p{line-height:1.5;color:#596159;max-width:89ch;font-size:14px}
 <nav><button id="before">− 2 s</button><button id="after">+ 2 s</button><button id="slow">Half speed</button></nav>
 </article>
 <article>
-<div class="row"><h2 id="floor">Ground floor</h2><nav><button id="new" aria-pressed="true">Revised</button><button id="old" aria-pressed="false">Original</button></nav></div>
+<div class="row"><h2 id="floor">Ground floor</h2><nav><button id="new" aria-pressed="true">Floor plan</button><button id="old" aria-pressed="false">Original</button></nav></div>
 <figure>
 <img id="plan" alt="Overhead model view">
 <svg viewBox="0 0 1470 588" role="img" aria-label="Estimated camera position and direction">
@@ -67,7 +67,7 @@ p{line-height:1.5;color:#596159;max-width:89ch;font-size:14px}
 </article>
 </main>
 <section aria-label="Jump to a part of the recording"></section>
-<p>Play or scrub the original recording to compare it with either floor plan. The arrow shows the estimated viewing direction. Tracking was aligned in separate sections, so the position can drift or jump at joins, especially near the dining chairs and top of the stairs. The exterior uses a location sketch.</p>
+<p>Play or scrub the original recording to compare it with either floor plan. The Floor plan view fits the estimated track to the supplied drawing. The arrow shows the estimated viewing direction. Tracking was aligned in separate sections, so the position can drift or jump at joins, especially near the dining chairs and top of the stairs. The exterior uses a location sketch.</p>
 <p>This review reads the original MOV on your computer. Share only the standalone 3D tour with buyers.</p>
 <script src="route.js"></script>
 <script>
@@ -81,6 +81,20 @@ for(let [t,title] of chapters){
  b.innerHTML='<time>'+clock(t)+'</time>'+title
  b.onclick=()=>jump(t)
  $('section').append(b)
+}
+// Register the earlier walkthrough coordinates to the drawing using the
+// gables, stair ends and suite partitions. Keep the original track intact.
+const axes=[
+ null,
+ [[[-10,-9.625],[-5.85,-5.805],[-4.01,-4.16],[-.66,-.76],[.966,.96],[4.64,4.34],[6.48,6.09],[10,9.625]],
+  [[-3.92,-3.65],[-.5,-.14],[.5,.87],[1.51,1.58],[3.92,3.65]]],
+ [[[-10,-9.35],[-4.01,-4.16],[.37,-.76],[2.65,.90],[5.185,4.17],[5.896,5.39],[6.508,5.99],[10,9.39]],
+  [[-3.30,-2.2],[-.52,-.08],[.92,.97],[1.51,1.41],[3.08,2.29]]]
+]
+function mapAxis(value,points){
+ const i=Math.max(1,Math.min(points.length-1,1+points.findLastIndex(p=>p[0]<value)))
+ const [a,b]=points[i-1], [c,d]=points[i]
+ return b+(value-a)*(d-b)/(c-a)
 }
 function paint(){
  const t=video.currentTime
@@ -106,7 +120,15 @@ function paint(){
  const k=Math.max(0,route.findLastIndex(r=>r[0]<=t))
  const a=route[k],b=route[k+1]||a
  const f=a[4]!==b[4]?0:Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]||1)))
- const xy=(x,z)=>floor?[735+73.5*x,294+73.5*z]:[695+19*x,128+19*z]
+ const scale=version==='new'?1744*.98/24.4:73.5
+ const xy=(x,z)=>{
+  if(!floor)return [695+19*x,128+19*z]
+  if(version==='new'){
+   x=mapAxis(x,axes[floor][0])
+   z=mapAxis(z,axes[floor][1])
+  }
+  return [735+scale*x,294+scale*z]
+ }
  const [x,y]=xy(a[1]+f*(b[1]-a[1]),a[2]+f*(b[2]-a[2]))
  const d=b[3]-a[3],theta=a[3]+f*Math.atan2(Math.sin(d),Math.cos(d))
  $('#camera').setAttribute('transform','translate('+x+' '+y+') rotate('+theta*180/Math.PI+')')

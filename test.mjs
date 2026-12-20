@@ -106,6 +106,7 @@ try{
  await page.click('#finish')
  await page.click('#info')
  assert(await page.isVisible('#about'))
+ assert((await page.innerText('#about')).includes('19.25 × 8.20 m'))
  await page.keyboard.press('Escape')
  await page.emulateMedia({ reducedMotion:'no-preference' })
  await page.setViewportSize({width:1280,height:720})

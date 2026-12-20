@@ -6,13 +6,15 @@ Choose an exterior or floor view, then drag to rotate, scroll or pinch to zoom, 
 
 ## Compare with the original recording
 
-Open [the private walkthrough review](review/index.html) locally in Chrome with the original IMG_8060.MOV in the project root. Use the chapters or the video timeline to revisit a doorway. The Original and Revised buttons show the same estimated camera track over the two model versions. The arrow shows where the phone was pointing. Do not publish this review or the original video.
+Open [the private walkthrough review](review/index.html) locally in Chrome with the original IMG_8060.MOV in the project root. Use the chapters or the video timeline to revisit a doorway. The Original and Floor plan buttons switch between the initial model and the PDF-based layout. The review aligns the estimated camera track to each view. The arrow shows where the phone was pointing. Do not publish this review or the original video.
 
 ## Accuracy and privacy
 
-The main structure uses the supplied 20 × 8 m footprint and 2.5 m eaves. The model is an interpretation of the walkthrough. The revised layout uses an estimated camera path from the full recording. Seven separately reconstructed sections were manually aligned to the building. The estimated path can drift, particularly at the landing and beside the dining table. This visual check does not certify dimensions. See [reconstruction notes](reconstruction/README.md). Internal dimensions, door positions, the extent of the gallery, roof height, unseen elevations and outdoor features are estimates. The cutaways shorten walls for visibility. The site base is decorative and does not mark a property boundary. The separate garage is outside the model.
+The plan gives an outside footprint of 19.25 × 8.20 m. The model retains the owner’s 2.5 m eaves height. Both cutaways follow the supplied floor plan, rotated to put the courtyard at the bottom. The walkthrough identifies room uses where the drawing has generic or conflicting labels. It also shows the sitting room and wardrobe entrances missing from the drawing. The PDF marks measurements as indicative.
 
-Only selected, cropped or colour-adjusted stills from the video are included. The original MOV contains GPS metadata and audio. Keep it private. Review the rooms and personal belongings visible in the photographs before publishing.
+The cutaways shorten walls for visibility. Furniture, roof slopes and landscaping are approximate. The site base does not mark a property boundary. The separate garage is outside the model. The estimated camera path in the private review can drift at the landing and dining table. See the [reconstruction notes](reconstruction/README.md).
+
+The standalone tour omits the source PDF and its address. Only selected, cropped or colour-adjusted stills from the video are included. The original MOV contains GPS metadata and audio. Keep it private. Review the rooms and personal belongings visible in the photographs before publishing.
 
 ## Development
 

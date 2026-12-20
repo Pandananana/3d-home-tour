@@ -3,12 +3,20 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 // Metres, with X along the ridge and positive Z towards the courtyard.
 // Each storey has a local floor datum of zero for independent viewing.
-export const length=20, width=8, eaves=2.5
+export const length=19.25, width=8.2, eaves=2.5
 const white=0xfff9ec, cream=0xeee5d3, ink=0x343335, brass=0xb69058, wood=0xae7950,
   plaster=0xf2d08a, tan=0xd3ae81, dark=0x534236, sage=0x738071
-const front=[-8.63,-6.96,-3.34,-1.72,1.82,3.56,7.04,8.78]
-const rear=[-8.83,-7.12,-5.19,-3.41,-1.68,.08,1.78,7.03,8.78]
-const dormers=[-5.25,.05,5.3]
+// The PDF is rotated 180° into the courtyard view. All openings below
+// are measured in metres from the footprint centre on the 80 px/m drawing.
+const front=[-8.30,-6.76,-3.08,-1.54,1.88,3.43,6.99,8.41]
+const rear=[-8.32,-6.74,-3.18,-1.66,.12,1.57,3.34,6.62,8.28]
+const dormers=[-5.08,.17,5.12]
+const entry=.14,gardenDoor=4.91
+const sideDoors=[-2.72,2.73],gableWindows=[-2.35,1.93]
+const upperWindows=[-.82,1.18]
+// Keep the landscape, thatch and house together in the original exterior
+// frame. Only the exterior group is scaled. Cutaways use plan metres directly.
+const sx=length/20,sz=width/8
 const pi=Math.PI
 let seed=435
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -149,7 +157,8 @@ function thatch(){
       let y=2.48+v*4.12
       let light=.94-.22*Math.exp(-v*21)+.10*Math.sin(x*3.05+v*2)+.09*Math.cos(x*1.42+v*5)
       let z=4.44*(1-v)+.09*Math.sin(pi*v)+.019*Math.sin(x*3+v*4)
-      for(let cx of dormers){
+      for(const center of dormers){
+        const cx=center/sx
         let dist=Math.abs(x-cx)
         let brow=Math.exp(-Math.pow(dist/1.38,4))
         let start=T.MathUtils.smoothstep(y,3.13,3.58)
@@ -188,10 +197,10 @@ function thatch(){
     cap.computeVertexNormals();mesh(cap,new T.MeshStandardMaterial({map,side:T.DoubleSide}))
     box(0x503f31,s*10.22,5.235,0,.53,.228,3.01)
     local(10*s,0,0,pi/2*s,()=>{
-      for(let u of [-1,1])pane(u*.845,4.12,1.39,.841,3,2)
+      for(const z of upperWindows)pane(-s*z/sz,4.12,1.2,.841,3,2)
     })
   }
-  for(const side of [-1,1])for(const x of dormers)local(x,0,side*3.32,side===1?0:pi,()=>{
+  for(const side of [-1,1])for(const x of dormers)local(x/sx,0,side*3.32,side===1?0:pi,()=>{
     box(0xa27c4b,0,3.97,-.49,1.78,1.23,1.12)
     pane(0,3.977,1.64,1.025,3,3,x>1)
     for(let j=-12;j<=12;j++){
@@ -204,7 +213,7 @@ function thatch(){
   for(let x=-9;x<=9;x+=.39){
     for(let side of [-1,1])box(0x41362c,x,6.595,0,.064,.68,.067,0,0,side*.93)
   }
-  for(let x of [-4.6,4.45]){
+  for(const x of [-4.655/sx,4.595/sx]){
     box(white,x,6.61,0,.65,1.74,.63)
     for(let i=0;i<3;i++)box(white,x,7.29+i*.105,0,.74+i*.083,.1,.72+i*.083)
     box(0x645b50,x,7.556,0,.54,.02,.54)
@@ -297,15 +306,15 @@ function perimeterPath(){
     const offset=.065+row*.11
     for(let side of [-1,1])for(let i=0;i<162;i++){
       const x=-10.45+(i+.5)*20.45/162
-      if(side>0?Math.abs(x-.04)<.94:Math.abs(x-5.25)<.6)continue
+      if(side>0?Math.abs(x-entry/sx)<.94:Math.abs(x-gardenDoor/sx)<.6)continue
       stone(x,side*(4+offset+rand()*.018))
     }
     for(let i=0;i<64;i++)stone(-10-offset-rand()*.018,-3.94+i*.125)
   }
 }
 function gardenTerrace(){
-  box(0x817c70,5.25,.078,-4.25,1.13,.15,.49)
-  box(0xb9b6aa,5.25,.164,-4.25,1.17,.035,.5)
+  box(0x817c70,gardenDoor/sx,.078,-4.25,1.13,.15,.49)
+  box(0xb9b6aa,gardenDoor/sx,.164,-4.25,1.17,.035,.5)
   box(0xd4cfc1,5.1,.012,-7,6.4,.046,3.2)
   for(let i=0;i<8;i++)for(let j=0;j<4;j++){
     for(let a of [-1,1])for(let b of [-1,1]){
@@ -350,7 +359,7 @@ function exterior(){
   perimeterPath()
   gardenTerrace()
   for(let i=0;i<21;i++)box(pick([0x91634d,0x805843,0x97654c]),12.5,.087,-3.25+i*.153,2.46,.16,.145)
-  for(let i=0;i<4;i++)box(0xafa593,.04,.02,5.6+i*.4,1.84,.038,.388)
+  for(let i=0;i<4;i++)box(0xafa593,entry/sx,.02,5.6+i*.4,1.84,.038,.388)
   {
     const x=11 // Gate and potted tree to the right of the entrance
     for(let i=0;i<14;i++)box(white,x-.93+i*.146,.72,4,.142,1.44,.085)
@@ -376,22 +385,22 @@ function exterior(){
   cyl(0x958070,10.54,.44,0,.34,.88)
   for(let h of [.13,.68,.86])cyl(dark,10.54,h,0,.351,.04)
   planter(12.72,.37,.31)
-  box(plaster,0,eaves/2,0,length,eaves,width)
+  box(plaster,0,eaves/2,0,20,eaves,8)
   box(ink,0,.111,0,20.045,.224,8.045)
   local(0,0,4,0,()=>{
-    for(let x of front)pane(x,1.395,1.04,1.26)
-    local(.04,0,0,0,door)
+    for(let x of front)pane(x/sx,1.395,.9/sx,1.26)
+    local(entry/sx,0,0,0,door)
   })
   local(0,0,-4,pi,()=>{
-    for(let x of rear)pane(-x,1.395,1.04,1.26)
-    pane(-5.25,1.08,.95,2.12,2,5)
+    for(let x of rear)pane(-x/sx,1.395,.9/sx,1.26)
+    pane(-gardenDoor/sx,1.08,.95,2.12,2,5)
   })
   for(let s of [-1,1])local(10*s,0,0,s*pi/2,()=>{
     if(s===1){
-      pane(0,1.41,1.67,.95,3)
+      pane(.06/sz,1.41,1.4/sz,.95,3)
       box(white,0,2.14,.05,2.47,.14,.1)
-      for(let u of [-2.65,2.83])pane(u,1.07,.96,2.1,2,5)
-    }else for(let u of [-2.45,2.45])pane(u,1.395,1.1,1.26)
+      for(const z of sideDoors)pane(-z/sz,1.07,.9/sz,2.1,2,5)
+    }else for(const z of gableWindows)pane(z/sz,1.395,.9/sz,1.26)
   })
   thatch()
 }
@@ -424,52 +433,58 @@ function tiles(pale=false){
     }
   })
 }
-// Wall runs have open thresholds and low windows so they work in plan and perspective.
-function wall(a,b,z,open=[],windows=[],c=cream,h=1.12,dividers={}){
+// Wall axes follow the centres of the drawn strokes. A positive reveal
+// offsets the glass towards the outside of a deep masonry opening.
+function wall(a,b,z,open=[],windows=[],c=cream,h=1.12,depth=.105,reveal=0){
   let start=a
   function solid(l,r){
     if(r<=l)return
     let x=(l+r)/2,w=r-l
-    box(c,x,h/2,z,w,h,.15)
-    box(0xfffaee,x,h+.012,z,w,.032,.157)
-    box(white,x,.067,z,w,.134,.175)
-    shade(x,z,w*1.14,.69,.21)
+    box(c,x,h/2,z,w,h,depth)
+    box(0xfffaee,x,h+.012,z,w,.032,depth+.007)
+    box(white,x,.067,z,w,.134,depth+.022)
+    shade(x,z,w*1.14,depth+.53,.21)
   }
-  const gaps=[...open.map(([x,w])=>[x,w,false]),...windows.map(x=>[x,1.02,true])].sort((a,b)=>a[0]-b[0])
+  const gaps=[...open.map(([x,w])=>[x,w,false]),...windows.map(v=>[...(Array.isArray(v)?v:[v,.89]),true])].sort((a,b)=>a[0]-b[0])
   for(let [x,w,glass] of gaps){
     solid(start,x-w/2)
     start=x+w/2
     if(glass){
-      box(c,x,.22,z,w,.44,.15)
-      if(h>1.2)box(c,x,(1.15+h)/2,z,w,h-1.15,.15)
-      box(0x92acb0,x,.784,z,w,.68,.048)
-      for(let u of [x-w/2,dividers[x]??x,x+w/2])box(white,u,.78,z,.05,.71,.098)
-      for(let y of [.48,.795,1.135])box(white,x,y,z,w,.045,y===.48?.235:.107)
+      box(c,x,.22,z,w,.44,depth)
+      if(h>1.2)box(c,x,(1.15+h)/2,z,w,h-1.15,depth)
+      box(white,x,.458,z,w,.045,depth+.06)
+      box(0x92acb0,x,.784,z+reveal,w,.68,.048)
+      for(let u of [x-w/2,x,x+w/2])box(white,u,.78,z+reveal,.05,.71,.098)
+      for(let y of [.48,.795,1.135])box(white,x,y,z+reveal,w,.045,.107)
     }else{
-      for(let u of [-.5,.5])box(white,x+u*w,h*.5,z,.055,h,.198)
-      box(tan,x,.014,z,w,.028,.16)
+      for(let u of [-.5,.5])box(white,x+u*w,h*.5,z,.045,h,depth+.026)
+      box(tan,x,.016,z,w,.028,depth+.016)
     }
   }
   solid(start,b)
 }
-function cross(x,a,b,o=[],w=[],c,h){local(x,0,0,-pi/2,()=>wall(a,b,0,o,w,c,h))}
+function cross(x,a,b,...args){local(x,0,0,-pi/2,()=>wall(a,b,0,...args))}
+function diagonal(x1,z1,x2,z2,opening=0){
+  const dx=x2-x1,dz=z2-z1,d=Math.hypot(dx,dz)
+  local(x1,0,z1,-Math.atan2(dz,dx),()=>wall(0,d,0,opening?[[d/2,opening]]:[]))
+}
 function rails(a,b,z){
   box(white,(a+b)/2,.93,z,b-a,.085,.1)
   box(white,(a+b)/2,.058,z,b-a,.09,.08)
   for(let x=a;x<=b;x+=.131)box(white,x,.48,z,.036,.9,.036)
 }
-// Both sections use exactly the same stair and dining coordinates.
+// Both floors share the 3.40 × 0.95 m flight and 3.40 × 2.00 m void.
+const west=-4.16,east=-.76,back=-2.08,split=back+2,landing=split+.95,rise=2.67
 function stairs(){
-  local(-1.07,0,-.286,0,stairFlight)
-}
-function stairFlight(){
+  const run=(east-west)/14
   for(let i=0;i<14;i++){
-    let x=.29-i*.239,h=(i+1)*2.67/14
-    box(white,x,h/2,.286,.24,h,1)
-    box(0x87543d,x,h,.286,.253,.044,1.02)
+    const x=east-(i+.5)*run,h=(i+1)*rise/14
+    box(white,x,h/2,(split+landing)/2,run,h,landing-split)
+    box(0x87543d,x,h,(split+landing)/2,run+.01,.043,landing-split)
+    box(0xb8845c,x+run/2-.014,h+.024,(split+landing)/2,.028,.006,landing-split)
+    box(white,x,h+.34,split,.04,.68,.04)
   }
-  beam(white,[.41,.66,-.23],[-2.94,3.31,-.23],.087)
-  for(let i=0;i<14;i++)box(white,.29-i*.239,.31+(i+1)*2.67/14,-.23,.04,.609,.04)
+  beam(white,[east,.77,split],[west,rise+.77,split],.079)
 }
 function plant(x,z,s=1,y=0){
   place(pot,0xdfc9a3,x,y+.145*s,z,.166*s,.29*s,.166*s)
@@ -557,7 +572,7 @@ function shower(x,z){
   cyl(ink,x,1.205,z,.148,.036)
   box(ink,x,1.23,z-.23,.039,.038,.463)
 }
-function dining(){local(-.647,0,-.272,0,diningSet)}
+function dining(){local(-1.19,0,.04,0,diningSet)}
 function diningSet(){
   rug(.54,-2.05,3.43,1.972,0x855053,0xce9b7b)
   for(let x of [-.61,.55,1.71])for(let s of [-1,1]){
@@ -577,196 +592,233 @@ function diningSet(){
   for(let s of [-1,1])cyl(white,.54+.524*s,1.004,-2.05,.055,.248)
 }
 function kitchen(){
-  cabinet(9.52,-.402,.616,2.42,.866,0xb0a697,ink)
-  cabinet(8.29,1.116,3.08,.603,.866,0xb0a697,ink,5)
-  box(ink,9.52,.45,-2.05,.658,.9,.85)
-  for(let x of [9.38,9.68])for(let z of [-2.26,-1.85]){
-    cyl(0x8c8b85,x,.91,z,.125,.025)
-    cyl(ink,x,.923,z,.079,.02)
+  cabinet(9.0,-.38,.6,2.23,.866,0xb0a697,ink)
+  cabinet(7.96,1.205,2.63,.59,.866,0xb0a697,ink,5)
+  box(ink,9,.45,-1.86,.60,.9,.74)
+  for(let x of [8.86,9.14])for(let z of [-2.01,-1.7]){
+    cyl(0x8c8b85,x,.91,z,.12,.025)
+    cyl(ink,x,.923,z,.078,.02)
   }
-  local(9.534,0,-.18,-pi/2,()=>basin(0,0))
-  // The short drawer face looks down the passage to the laundry.
-  cabinet(7.324,-1.26,1.042,1.873,.91,0xc8bfac,0xd4a269)
-  plant(7.31,-.744,.68,.944)
-  cyl(0x8c552e,7.36,.989,-1.734,.206,.087)
-  for(let j=0;j<6;j++)oval(j%2?0x809041:0xbc4738,7.36+.112*Math.cos(j*1.047),1.052,-1.734+.112*Math.sin(j*1.047),.065)
-  for(let z of [-1.85,-1.26,-.676]){
-    cyl(ink,6.56,.37,z,.049,.72)
-    cyl(0x443733,6.56,.699,z,.216,.089)
-    cyl(ink,6.56,.049,z,.19,.041)
+  local(9,0,-.06,-pi/2,()=>basin(0,0))
+  cabinet(6.94,-1.16,1.04,1.83,.91,0xc8bfac,0xd4a269)
+  plant(6.93,-.67,.68,.944)
+  cyl(0x8c552e,6.98,.989,-1.6,.206,.087)
+  for(let j=0;j<6;j++)oval(j%2?0x809041:0xbc4738,6.98+.112*Math.cos(j*1.047),1.052,-1.6+.112*Math.sin(j*1.047),.065)
+  for(let z of [-1.75,-1.16,-.576]){
+    cyl(ink,6.17,.37,z,.049,.72)
+    cyl(0x443733,6.17,.699,z,.216,.089)
+    cyl(ink,6.17,.049,z,.19,.041)
   }
-  cabinet(7.86,-3.544,3.65,.515,.44,cream,wood)
-  for(let x of [7.03,8.78])soft(0x70645e,x,.538,-3.54,1.38,.103,.528)
-  sofa(3.49,-3.14,.63,1,0xbf9873)
-  plant(4.44,-3.53,.97)
-  cyl(cream,4.772,.713,-.36,.33,1.419)
-  box(ink,4.772,.637,-.649,.404,.484,.119)
-  cabinet(3.653,-.63,1.254,.447,1.22,cream,white)
+  cabinet(7.41,-3.49,3.44,.515,.44,cream,wood)
+  for(let x of [6.61,8.24])soft(0x70645e,x,.538,-3.49,1.38,.103,.528)
+  sofa(3.49,-3.04,.63,1,0xbf9873)
+  plant(4.14,-3.51,.8)
+  cabinet(3.48,-.44,1.31,.44,1.22,cream,white)
+  local(4.72,0,.99,pi/2,()=>cabinet(0,0,1.02,.51,1.27,cream,white,2))
 }
 function passage(){
-  // Utility door, pantry and fitted cupboards visible together at 53–60 s.
-  cross(6.48,1.51,3.92,[[2.12,.889]])
-  wall(6.48,9.91,1.51)
-  cross(4.64,-.33,3.92)
-  wall(4.64,6.48,2.42,[[5.92,.892]])
-  cabinet(5.58,3.601,1.61,.38,1.13,cream,white)
+  // The laundry and pantry have separate angled doors meeting at a point.
+  wall(4.34,5.35,1.58)
+  diagonal(5.35,1.58,6.09,2.38,.9)
+  diagonal(6.09,2.38,6.67,1.58,.89)
+  cross(6.09,2.38,3.8)
+  wall(6.67,9.33,1.58)
+  cabinet(5.21,3.57,1.55,.38,1.13,cream,white)
   for(let level of [.54,1.063]){
-    box(white,4.915,level,2.983,.36,.04,.933)
-    for(let j=0;j<5;j++){
-      cyl([0x85513f,0x746444,0xd6a747,0x9e6c43,0x7b805e][j],4.914,level+.12,2.612+j*.18,.068,.206)
-      cyl(ink,4.914,level+.225,2.612+j*.18,.071,.023)
+    box(white,4.6,level,2.55,.35,.04,1.36)
+    for(let j=0;j<6;j++){
+      cyl([0x85513f,0x746444,0xd6a747,0x9e6c43,0x7b805e,0x976344][j],4.6,level+.12,2.02+j*.195,.068,.206)
+      cyl(ink,4.6,level+.225,2.02+j*.195,.071,.023)
     }
   }
-  local(5.039,0,1.17,pi/2,()=>cabinet(0,0,2.175,.59,1.32,cream,white,4))
-  cabinet(8.223,3.561,3.039,.515,.875,cream,white,6)
-  for(let x of [8.39,9.061]){
-    box(white,x,.456,1.931,.663,.905,.644)
-    place(cylinder,ink,x,.462,2.271,.222,.05,.222,0,0,pi/2)
+  cabinet(7.75,3.5,3.04,.51,.875,cream,white,6)
+  for(let x of [7.84,8.53]){
+    box(white,x,.456,1.98,.65,.905,.64)
+    place(cylinder,ink,x,.462,2.309,.222,.05,.222,0,0,pi/2)
   }
-  plant(9.413,3.54,.683,.914)
+  plant(8.94,3.5,.683,.914)
 }
 function endRooms(){
-  // A short passage forks at the two adjacent doors (94–104 s).
-  cross(-5.852,-3.92,-1.06)
-  wall(-7.172,-5.852,-1.06,[[-6.534,.949]])
-  cross(-7.172,-1.06,-.624)
-  wall(-9.92,-7.172,-.624)
-  wall(-6.394,-5.852,.154)
-  // Study threshold cuts across the corner of the passage.
-  local(-6.783,0,-.235,-pi/4,()=>wall(-.551,.551,0,[[.04,1.004]]))
-  cross(-5.852,.063,3.92)
-  bed(-7.962,-2.704,0,1.69,0xc7a681)
-  plant(-6.32,-3.32)
-  bed(-6.587,2.602,pi,.978,0x687776)
-  cabinet(-8.764,3.493,1.85,.599,.761,dark,tan)
-  local(-9.491,0,2.413,pi/2,()=>cabinet(0,0,1.44,.582,.761,dark,tan))
-  for(let x of [-9.245,-8.571])box(ink,x,1.09,3.56,.61,.421,.06)
-  sofa(-8.603,2.485,0,1,0x515550)
-  plant(-7.433,3.443,1.04)
-  // The dark stove and cabinet sit between the stairs and bedroom passage.
-  cabinet(-5.415,-2.112,.51,1.10,1.365,white,white)
-  sofa(-5.107,-3.245,.62,1,0xb79370)
-  cyl(cream,-4.362,.24,-2.625,.35,.455)
-  plant(-5.374,-1.31,.78)
-  box(ink,-4.388,.58,-.534,.566,1.16,.563)
-  cyl(ink,-4.388,1.465,-.534,.079,.612)
-  cabinet(-2.969,-.729,1.39,.338,.847,white,white)
-  plant(-3.185,-.739,.59,.881)
+  cross(-5.805,-3.53,-1.08)
+  diagonal(-5.805,-1.08,-6.61,-.14,.89)
+  wall(-9.05,-6.61,-.14)
+  diagonal(-6.61,-.14,-5.805,.60,.89)
+  cross(-5.805,.60,3.51)
+  diagonal(-5.805,.60,-5.19,-.14)
+  bed(-7.45,-2.39,0,1.64,0xc7a681)
+  plant(-6.26,-3.11)
+  bed(-6.49,2.33,pi,.96,0x687776)
+  cabinet(-8.01,3.14,1.86,.56,.761,dark,tan)
+  local(-8.71,0,2.11,pi/2,()=>cabinet(0,0,1.38,.54,.761,dark,tan))
+  for(let x of [-8.4,-7.66])box(ink,x,1.09,3.23,.61,.421,.06)
+  sofa(-7.76,2.09,0,1,0x515550)
+  plant(-7.19,3.1,.74)
+  cabinet(-5.45,-1.81,.49,1.03,1.365,white,white)
+  sofa(-4.99,-2.84,.62,1,0xb79370)
+  cyl(cream,-4.15,.24,-2.33,.32,.455)
+  plant(-5.36,-1.04,.69)
+  box(ink,-4.65,.58,-.7,.566,1.16,.563)
+  cyl(ink,-4.65,1.465,-.7,.079,.612)
+  cabinet(-3.32,-.405,1.39,.338,.847,white,white)
+  plant(-3.3,-.41,.59,.881)
 }
 function frontRooms(){
-  // Seen from the courtyard the sequence is study, shower, hall, snug, pantry, utility.
-  wall(-5.852,.966,.616,[[.05,1.376]])
-  cross(-2.54,.616,3.92,[[2.206,.9]])
-  cross(.966,-.262,3.92)
-  wall(.966,4.64,-.262,[[1.651,.935]])
-  cross(2.753,-3.92,-.262,[[-2.197,1.467]])
-  // Shower room opens from the hall. The snug has its own dining room door.
-  shower(-5.204,3.263)
-  local(-5.425,0,1.361,pi/2,()=>{
+  wall(-5.19,-4.17,-.14)
+  cross(-4.17,-.14,.91)
+  wall(-4.17,.96,.91,[[.13,1.4]])
+  cross(-2.33,.91,3.51,[[2.03,.89]])
+  cross(.96,-.14,3.8)
+  // The walkthrough shows an opening in the unbroken snug wall on the PDF.
+  wall(.96,4.34,-.14,[[1.63,.91]])
+  cross(4.34,-.14,3.8)
+  cross(2.65,-3.79,-.14,[[-1.90,1.4]])
+  shower(-5.21,2.93)
+  local(-5.44,0,1.27,pi/2,()=>{
     cabinet(0,0,1.04,.552,.85,ink,white)
     basin(0,0)
   })
-  cabinet(-5.411,2.321,.549,.667,1.392,ink,ink)
-  wc(-3.055,3.42,pi)
-  rug(-4.251,2.507,.695,1.152,0x665951)
-  rug(-.053,3.307,1.47,.741,0xbca182)
-  plant(-2.054,3.469,1.16)
-  cabinet(-1.641,.927,1.496,.404,.493,white,white)
-  box(ink,.839,.743,2.451,.123,1.462,.863)
+  cabinet(-5.42,2.12,.549,.57,1.392,ink,ink)
+  wc(-2.84,3.13,pi)
+  rug(-4.15,2.21,.695,1.152,0x665951)
+  rug(.085,2.99,1.47,.741,0xbca182)
+  plant(-1.84,3.07,1.1)
+  cabinet(-1.47,1.20,1.44,.394,.493,white,white)
+  box(ink,.84,.743,2.451,.123,1.462,.863)
   box(0xb4c1bd,.772,.746,2.451,.03,1.371,.765)
-  sofa(4.035,2.098,-pi/2,3,0x596060)
-  local(1.337,0,2.223,-pi/2,()=>{
-    cabinet(0,0,2.014,.391,.49,white,white)
+  sofa(3.77,1.89,-pi/2,3,0x596060)
+  local(1.25,0,1.95,-pi/2,()=>{
+    cabinet(0,0,1.84,.391,.49,white,white)
     box(ink,0,.973,0,1.416,.79,.065)
   })
   cyl(ink,2.659,.241,3.411,.292,.48)
   plant(2.66,3.42,.573,.49)
-  sofa(1.974,3.269,pi,1,0xd2b892)
-  cabinet(2.903,.105,1.161,.44,.66,cream,wood)
+  sofa(1.974,3.22,pi,1,0xd2b892)
+  cabinet(2.87,.16,1.16,.44,.66,cream,wood)
+}
+function stacks(kitchenZ){
+  for(const [x,z] of [[-4.655,-.05],[4.595,kitchenZ]]){
+    box(0xc28d69,x,.64,z,.59,1.28,.59)
+    box(cream,x,1.29,z,.61,.04,.61)
+    box(dark,x,1.314,z,.39,.01,.39)
+  }
 }
 function ground(){
-  box(0xc4ad92,0,-.154,0,20,.298,8)
-  floor(-3.625,0,12.75,8,boards())
-  floor(6.375,0,7.25,8,tiles())
-  floor(3.692,1.877,1.891,4.25,boards(),.005)
-  floor(-2.443,2.303,6.818,3.394,tiles(true),.005)
-  wall(-10,10,3.92,[[.04,1.34]],front)
-  wall(-10,10,-3.92,[[5.25,1]],rear)
-  cross(-9.92,-4,4,[],[-2.35,1.814])
-  cross(9.92,-4,4,[[-2.83,.91],[2.65,.919]],[0])
-  stairs();dining();kitchen();passage();frontRooms();endRooms()
+  box(0xc4ad92,0,-.154,0,length,.298,width)
+  floor(0,0,length,width,boards())
+  floor(5.99,-1.96,6.68,3.64,tiles(),.005)
+  floor(6.83,1.83,4.98,3.94,tiles(),.005)
+  floor(-2.39,2.20,6.7,2.6,tiles(true),.005)
+  const corner=new T.Shape([[-5.80,.60],[-5.19,-.14],[-4.17,-.14],[-4.17,.91],[-5.8,.91]].map(([x,z])=>new T.Vector2(x,-z)))
+  const tile=tiles(true)
+  tile.repeat.setScalar(1/2.6)
+  mesh(new T.ShapeGeometry(corner).rotateX(-pi/2),new T.MeshStandardMaterial({map:tile}),0,.005,0,false)
+  // The original masonry is thicker than the walls at the kitchen end.
+  wall(-9.625,.96,3.8,[[entry,1.39]],front.slice(0,4),cream,1.12,.60,.17)
+  wall(.96,9.625,3.95,[],front.slice(4),cream,1.12,.30,.025)
+  wall(-9.625,2.65,-3.81,[],rear.slice(0,6),cream,1.12,.58,-.17)
+  wall(2.65,9.625,-3.95,[[gardenDoor,.89]],rear.slice(6),cream,1.12,.30,-.025)
+  cross(-9.335,-3.52,3.50,[],gableWindows,cream,1.12,.58,-.17)
+  cross(9.475,-3.80,3.80,sideDoors.map(z=>[z,.89]),[[-.06,1.4]],cream,1.12,.30,.025)
+  stairs();dining();kitchen();passage();frontRooms();endRooms();stacks(.11)
 }
-const wardrobeWall=5.185
 function suite(){
-  // Following the upper route from 177 s: along the bath, left through
-  // a glazed door, then back towards the ridge partition for the wardrobe.
-  cross(2.65,-3.379,3.16,[[1.508,.984]],[],0xaa6246,1.4)
-  wall(2.65,6.508,.292,[[5.896,.899]])
-  cross(6.508,.292,3.16)
-  cross(wardrobeWall,-3.219,.292,[[-.834,.954]])
-  floor(4.575,1.685,3.85,2.781,boards(true),.008)
-  soft(white,4.066,.299,2.433,1.831,.548,.83)
-  soft(0xc3d5d3,4.066,.572,2.433,1.647,.038,.67)
-  cyl(ink,4.72,.601,2.435,.046,.023)
-  shower(3.31,.903)
-  wc(4.61,.753,0)
-  cabinet(5.822,2.601,.969,.572,.84,cream,white)
-  local(5.822,0,2.601,pi,()=>basin(0,0))
-  box(ink,6.407,.857,1.496,.07,1.72,.889)
-  box(0xa9b6b4,6.362,.857,1.496,.031,1.62,.79)
-  rug(8.178,1.27,2.551,2.747,0xdbbd96)
-  bed(8.177,1.843,pi,1.834,0x97a5a2)
-  plant(9.374,-2.491,1.26)
-  box(ink,9.677,1.174,0,.093,.544,.939)
-  cabinet(5.895,-2.497,1.034,.604,.815,white,white)
-  cabinet(3.914,-2.631,2.088,.51,.78,white,wood)
-  for(let i=0;i<19;i++){
-    let color=pick([0xa6bdc7,0xc3b294,0x475357,0xa0674e,0xf6ebd0])
-    soft(color,2.962+i*.103,.865,.011,.094,.913,.381)
-    soft(color,2.952,.865,-.328-i*.106,.381,.913,.092)
+  cross(.90,-3.1,3.1,[[1.41,.89]],[],0xaa6246,1.32)
+  wall(.9,5.99,-.10,[[5.39,.89]])
+  cross(5.99,-.10,2.29)
+  cross(4.17,-2.20,-.10,[[-.96,.89]])
+  floor(3.45,1.09,5.09,2.39,boards(true),.008)
+  soft(white,2.18,.299,1.71,1.831,.548,.83)
+  soft(0xc3d5d3,2.18,.572,1.71,1.647,.038,.67)
+  cyl(ink,2.84,.601,1.71,.046,.023)
+  shower(1.48,.49)
+  wc(3.37,.34,0)
+  cabinet(4.03,1.85,1.08,.57,.84,cream,white)
+  local(4.03,0,1.85,pi,()=>basin(0,0))
+  box(ink,5.89,.857,1.37,.07,1.72,.84)
+  box(0xa9b6b4,5.85,.857,1.37,.031,1.62,.79)
+  rug(7.69,.66,2.53,2.59,0xdbbd96)
+  bed(7.69,1.09,pi,1.834,0x97a5a2)
+  plant(8.91,-1.63,1.13)
+  box(ink,9.22,1.174,.09,.093,.544,.75)
+  cabinet(5.13,-2.68,1.13,.59,.815,white,white)
+  cabinet(2.74,-1.85,2.13,.49,.78,white,wood)
+  for(let i=0;i<20;i++){
+    const color=pick([0xa6bdc7,0xc3b294,0x475357,0xa0674e,0xf6ebd0])
+    soft(color,1.44+i*.117,.865,-.38,.107,.913,.36)
+    if(i<13)soft(color,1.19,.865,-.54-i*.116,.36,.913,.105)
   }
+}
+// Mask the lower storey to the opening so it never sticks out beyond
+// the stepped outline of the attic when orbiting the upper cutaway.
+function addGalleryView(loft,lower){
+  const mask=new T.Mesh(new T.PlaneGeometry(east-west,landing-back).rotateX(-pi/2),
+    new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,stencilWrite:true,
+      stencilRef:1,stencilFunc:T.AlwaysStencilFunc,stencilZPass:T.ReplaceStencilOp}))
+  mask.position.set((west+east)/2,-.005,(back+landing)/2)
+  loft.add(mask)
+  mask.renderOrder=-5
+  const below=lower.clone()
+  below.position.y=-rise
+  for(const child of below.children){
+    child.material=child.material.clone()
+    child.material.stencilWrite=true
+    child.material.stencilRef=1
+    child.material.stencilFunc=T.EqualStencilFunc
+  }
+  loft.add(below)
 }
 function upper(){
-  // Edges at the stair head, the gallery rail and the suite partition.
-  const west=-4.01,east=.371,rail=.921
-  local(0,-2.67,0,0,()=>{
-    stairs();dining()
-    box(0xdcb98a,-.69,-.12,-1.163,6.969,.226,4.394)
-    wall(west,east,-3.302,[],[-3.368,-1.68],cream,2.66)
-  })
-  function deck(a,b,c,d){
+  function deck(a,b,c,d,red=false){
     const x=(a+b)/2,z=(c+d)/2
     box(0xcab198,x,-.112,z,b-a,.214,d-c)
-    floor(x,z,b-a,d-c,boards())
+    floor(x,z,b-a,d-c,boards(red))
   }
-  deck(-10,west,-3.379,3.16)
-  deck(east,10,-3.379,3.16)
-  deck(west,east,rail,3.16)
-  rails(west,east,rail)
-  local(west,0,0,-pi/2,()=>rails(-3.325,-.518,0))
-  local(east,0,0,-pi/2,()=>rails(-3.325,rail,0))
-  wall(-10,10,3.08,[],dormers,cream,.93)
-  // The partition meets the window frame in the upper cutaway.
-  wall(-10,10,-3.302,[],dormers,cream,.83,{[dormers[2]]:wardrobeWall})
-  cross(-9.92,-3.379,3.16,[],[-1,1],0xb76648)
-  cross(9.92,-3.379,3.16,[],[-1,1])
-  sofa(-7.668,-2.343,0,4,0x585859,0xa95f47)
-  sofa(-5.601,-1.47,-pi/2,2,0x585859,0xbb6c54)
-  rug(-7.28,-.706,2.557,2.121,0xb7a898)
-  cabinet(-7.257,-.905,1.23,.713,.384,white,white)
-  plant(-7.15,-.886,.57,.416)
-  oval(0x413936,-9.061,.35,-.35,.462,.36,.46)
-  box(ink,-8.442,.975,2.41,1.864,1.03,.089,-.265)
-  box(dark,-8.442,.38,2.41,.65,.754,.082,-.265)
-  rug(-5.647,1.649,1.846,.771,0x608582)
-  cabinet(-1.755,2.676,2.857,.457,.657,white,white,6)
-  plant(-2.039,2.669,.942,.7)
-  cabinet(1.793,-2.589,1.209,.58,.85,dark,wood)
-  local(2.213,0,-.238,pi/2,()=>cabinet(0,0,1.432,.57,1.197,dark,wood))
-  plant(1.787,2.474,1.419)
-  rug(1.216,-.605,1.155,2.027,0xb6936b)
-  suite()
+  const left=-9.35,right=9.39,low=-2.2,high=2.29
+  deck(left,west,low,high)
+  deck(east,right,low,high)
+  deck(west,east,landing,high)
+  deck(west,east,low,back)
+  rails(west,east,landing+.085)
+  local(west,0,0,-pi/2,()=>rails(back,split,0))
+  local(east,0,0,-pi/2,()=>rails(back,landing+.085,0))
+  // Step the knee walls out into the six bays before placing the windows.
+  for(const side of [-1,1]){
+    const z=side===1?high:low,face=side*3.10
+    let start=left
+    for(const x of dormers){
+      const a=x-.725,b=x+.725
+      wall(start,a,z,[],[],cream,.87)
+      cross(a,Math.min(z,face),Math.max(z,face),[],[],cream,.87)
+      if(x!==dormers[1])cross(b,Math.min(z,face),Math.max(z,face),[],[],cream,.87)
+      wall(a-.05,b+.05,face,[],[[x,1.2]],cream,.87)
+      deck(a-.05,b+.05,Math.min(z,face+side*.05),Math.max(z,face+side*.05),side>0&&x===dormers[2])
+      start=b
+    }
+    wall(start,right,z,[],[],cream,.87)
+  }
+  const windows=upperWindows.map(z=>[z,1.2])
+  cross(left,low-.05,high+.05,[],windows,0xb76648)
+  cross(right,low-.05,high+.05,[],windows)
+  sofa(-7.45,-1.53,0,4,0x585859,0xa95f47)
+  sofa(-5.47,-.57,-pi/2,2,0x585859,0xbb6c54)
+  rug(-7.27,.04,2.48,1.94,0xb7a898)
+  cabinet(-7.22,-.13,1.23,.713,.384,white,white)
+  plant(-7.12,-.13,.57,.416)
+  oval(0x413936,-8.82,.35,.25,.38,.32,.37)
+  box(ink,-8.15,.975,1.7,1.84,1.03,.089,-.265)
+  box(dark,-8.15,.38,1.7,.65,.754,.082,-.265)
+  rug(-5.61,1.69,1.846,.771,0x608582)
+  cabinet(-2.59,1.97,2.857,.41,.657,white,white,6)
+  plant(-2.16,1.95,.942,.7)
+  cabinet(.15,-2.65,1.13,.5,.85,dark,wood)
+  plant(.11,2.55,1.419)
+  rug(.07,-.72,.89,1.86,0xb6936b)
+  suite();stacks(-.05)
 }
 export function buildModels(){
-  return [batch(exterior),batch(ground),batch(upper)]
+  const outside=batch(exterior)
+  outside.scale.set(sx,1,sz)
+  const lower=batch(ground),loft=batch(upper)
+  addGalleryView(loft,lower)
+  return [outside,lower,loft]
 }
