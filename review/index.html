@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkthrough review · The Thatched House</title>
+<style>
+:root{font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#203b32;background:#f4f3ec}
+body{max-width:1620px;margin:auto;padding:3vw}
+*{box-sizing:border-box}
+header,.row,nav,section{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+h1,h2{margin:6px 0 15px;font:normal clamp(26px,3vw,48px) Georgia,serif;letter-spacing:-.04em}
+h2{font-size:24px;margin:0}
+small{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+header small,#status{color:#986033}
+a{color:inherit}
+main{display:grid;grid-template-columns:42fr 58fr;gap:18px;margin:16px 0}
+article{background:#fffefb;padding:18px;border-radius:21px;box-shadow:0 3px 16px #36322109;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-width:0}
+video{display:block;width:100%;border-radius:9px;aspect-ratio:16/9;background:#171914}
+figure{position:relative;margin:0;isolation:isolate;aspect-ratio:5/2}
+figure img,svg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+button{cursor:pointer;font:inherit;font-size:14px;border:0;padding:10px 14px;background:#eaece4;border-radius:12px;color:inherit}
+button:hover{background:#dee5d5}
+button[aria-pressed=true],button.active{background:#22443b;color:white}
+button:disabled{opacity:.45;cursor:default}
+nav,section{flex-wrap:wrap;gap:6px}
+section{margin-top:16px}
+section button{background:#fffefb;border:1px solid #3331}
+section time{margin-right:9px;opacity:.7;font-variant-numeric:tabular-nums}
+#time{font-variant-numeric:tabular-nums}
+p{line-height:1.5;color:#596159;max-width:89ch;font-size:14px}
+#issue{color:#8b4033}
+[hidden]{display:none!important}
+@media(max-width:920px){main{grid-template-columns:1fr}article{padding:12px;gap:9px}video{max-height:36vh}button{font-size:13px;padding:8px 10px}h2{font-size:20px}header a{font-size:13px}header{align-items:flex-start}h1{margin-bottom:0}}
+</style>
+</head>
+<body>
+<header><div><small>Private review · Original video</small><h1>Walkthrough & floor plans</h1></div><a href="../dist/The%20Thatched%20House.html">Open 3D tour ↗</a></header>
+<main>
+<article>
+<div class="row"><h2 id="room">Walkthrough</h2><span id="time"></span></div>
+<video src="../IMG_8060.MOV" controls playsinline muted preload="auto"></video>
+<div id="issue" hidden>Open this page in Safari or Chrome, or choose the original video here. <input id="file" type="file" accept="video/*"></div>
+<nav><button id="before">− 2 s</button><button id="after">+ 2 s</button><button id="slow">Half speed</button></nav>
+</article>
+<article>
+<div class="row"><h2 id="floor">Ground floor</h2><nav><button id="new" aria-pressed="true">Revised</button><button id="old" aria-pressed="false">Original</button></nav></div>
+<figure>
+<img id="plan" alt="Overhead model view">
+<svg viewBox="0 0 1470 588" role="img" aria-label="Estimated camera position and direction">
+<g id="site" fill="#ede6ce" stroke="#968464" stroke-width="3">
+<rect width="1470" height="588" fill="#faf9f2" stroke="none"/>
+<rect x="440" y="14" width="605" height="550" rx="12" fill="#e0e6d6" stroke="none"/>
+<rect x="505" y="52" width="380" height="152" rx="4" fill="#b9a18b"/>
+<path d="M505 128H885"/>
+<g stroke="none" fill="#4d4b42" text-anchor="middle" font-size="29"><text x="695" y="100">Main house</text><text x="695" y="251">Courtyard</text><text x="967" y="115">Terrace</text></g>
+</g>
+<path id="trail" fill="none" stroke="#095a66" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+<g id="camera" fill="#006373" stroke="white" stroke-width="4">
+<path d="M8 -26 50 0 8 26Z"/>
+<circle r="16"/>
+</g>
+</svg>
+</figure>
+<div class="row"><small>Estimated camera path</small><span id="status"></span></div>
+</article>
+</main>
+<section aria-label="Jump to a part of the recording"></section>
+<p>Play or scrub the original recording to compare it with either floor plan. The arrow shows the estimated viewing direction. Tracking was aligned in separate sections, so the position can drift or jump at joins, especially near the dining chairs and top of the stairs. The exterior uses a location sketch.</p>
+<p>This review reads the original MOV on your computer. Share only the standalone 3D tour with buyers.</p>
+<script src="route.js"></script>
+<script>
+const $=s=>document.querySelector(s),video=$('video')
+const chapters=[[0,'Exterior'],[19,'Terrace'],[38.4,'Utility'],[53.5,'Pantry'],[61,'Kitchen'],[78.6,'Dining'],[93.4,'Bedroom passage'],[103,'Study'],[115,'Entrance hall'],[120,'Shower room'],[132.6,'Sitting room'],[143,'Stairs'],[152.7,'Landing'],[162,'Loft'],[171,'Gallery'],[177,'Bathroom'],[191,'Bedroom'],[202,'Dressing room']]
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+let version='new',last='',active=-1
+function jump(t){video.currentTime=Math.min(video.duration||208.85,Math.max(t,0));paint()}
+for(let [t,title] of chapters){
+ const b=document.createElement('button')
+ b.innerHTML='<time>'+clock(t)+'</time>'+title
+ b.onclick=()=>jump(t)
+ $('section').append(b)
+}
+function paint(){
+ const t=video.currentTime
+ const i=chapters.findLastIndex(([s])=>s<=t)
+ if(i!==active){
+  active=i
+  for(const [j,b] of Array.from($('section').children).entries())b.classList.toggle('active',j===i)
+  $('#room').textContent=chapters[i][1]
+ }
+ $('#time').textContent=clock(t)+' / '+clock(video.duration||208.87)
+ const floor=t<38.4?0:t<152.7?1:2
+ if(last!==version+floor){
+  last=version+floor
+  $('#floor').textContent=['Exterior','Ground floor','Upper floor'][floor]
+  $('#site').style.display=floor?'none':''
+  $('#plan').hidden=!floor
+  if(floor)$('#plan').src=last+'.png'
+  for(let name of ['old','new']){
+   $('#'+name).disabled=!floor
+   $('#'+name).setAttribute('aria-pressed',version===name)
+  }
+ }
+ const k=Math.max(0,route.findLastIndex(r=>r[0]<=t))
+ const a=route[k],b=route[k+1]||a
+ const f=a[4]!==b[4]?0:Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]||1)))
+ const xy=(x,z)=>floor?[735+73.5*x,294+73.5*z]:[695+19*x,128+19*z]
+ const [x,y]=xy(a[1]+f*(b[1]-a[1]),a[2]+f*(b[2]-a[2]))
+ const d=b[3]-a[3],theta=a[3]+f*Math.atan2(Math.sin(d),Math.cos(d))
+ $('#camera').setAttribute('transform','translate('+x+' '+y+') rotate('+theta*180/Math.PI+')')
+ let path=''
+ for(const r of route.slice(Math.max(0,k-26),k+1)){
+   if(r[4]!==a[4]||t-r[0]>5)continue
+   path+=(path?'L':'M')+xy(r[1],r[2]).join(' ')
+ }
+ $('#trail').setAttribute('d',path+'L'+x+' '+y)
+ $('#status').textContent=route.some((r,j)=>j&&route[j-1][4]!==r[4]&&Math.abs(t-r[0])<.85)?'Tracking join':(t>151&&t<163)||(t>84&&t<91)||(t>111&&t<116)?'Approximate position · drift':'Section '+(a[4]+1)+' of 7'
+}
+for(let name of ['old','new'])$('#'+name).onclick=()=>{version=name;paint()}
+$('#slow').onclick=()=>{video.playbackRate=video.playbackRate===1?.5:1;$('#slow').setAttribute('aria-pressed',video.playbackRate===.5)}
+$('#before').onclick=()=>jump(video.currentTime-2)
+$('#after').onclick=()=>jump(video.currentTime+2)
+$('#file').onchange=e=>{if(e.target.files[0])video.src=URL.createObjectURL(e.target.files[0])}
+video.onerror=()=>$('#issue').hidden=false
+video.onloadedmetadata=()=>{$('#issue').hidden=true;jump(115.1)}
+video.ontimeupdate=video.onseeked=paint
+video.onplay=()=>{function tick(){paint();if(!video.paused)requestAnimationFrame(tick)}tick()}
+paint()
+if(video.error)video.onerror()
+else if(video.readyState>=1)video.onloadedmetadata()
+</script>
+</body></html>
