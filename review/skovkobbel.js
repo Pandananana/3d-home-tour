@@ -1,9 +1,10 @@
 import * as T from 'three'
 import {batch} from '../src/drawing.js'
 import {ground,upper} from '../src/skovkobbel/interior.js'
-import {outbuildings} from '../src/skovkobbel/outbuildings.js'
+import {buildings} from '../src/skovkobbel/outbuildings.js'
 import {terrain} from '../src/skovkobbel/terrain.js'
-import {exterior,grounds,walk,trace,outdoorTrack} from '../src/skovkobbel/land.js'
+import {walk,trace,outdoorTrack} from './outdoor-track.js'
+import {exterior,grounds} from '../src/skovkobbel/land.js'
 
 // Seconds, local X, local Z. Positions between visual landmarks are estimates.
 const videos=[
@@ -49,8 +50,8 @@ const scene=new T.Scene()
 const light=new T.DirectionalLight(0xfff5e1,1.7)
 light.position.set(-12,18,6)
 const outside=new T.Group()
-outside.add(batch(exterior),batch(grounds),batch(()=>terrain('grounds')),trace(walk,0xffcc29,.18))
-const models=[batch(ground),batch(upper),batch(()=>outbuildings(true)),outside]
+outside.add(batch(exterior),batch(buildings),batch(grounds),batch(()=>terrain('grounds')),trace(walk,0xffcc29,.18))
+const models=[batch(ground),batch(upper),batch(()=>{terrain('yard');buildings(true)}),outside]
 scene.add(...models,light,new T.HemisphereLight(0xffffff,0xffedda,1.78))
 let selection=0,lastLevel=-1,camera
 function draw(level){

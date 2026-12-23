@@ -1,11 +1,9 @@
 import * as T from 'three'
-import {box,beam,cyl,oval,place,leaf,pick,rand,shade,mesh,floor,grain,local,texture} from '../drawing.js'
-import {house,white,slate,timber,ink} from './house.js'
+import {box,beam,cyl,oval,pot,place,leaf,pick,rand,shade,mesh,floor,grain,local,texture} from '../drawing.js'
+import {house,garden,white,slate,timber,ink} from './house.js'
 import {wireFence,gate} from './fences.js'
 import {northPerimeter,treeLine,chickenRun,southReturn,drivewayHedges,eastCorner,birchGate,fieldRail,eastHedge,terraceGate,eastSteps} from './layout.js'
-import {buildings} from './outbuildings.js'
 import {height,forestEdge,seaLevel} from './terrain.js'
-import {walk as kml} from './site.json'
 
 const pi=Math.PI,greens=[0x738842,0x889949,0x576f36,0x99ab53,0x637840]
 const pine=new T.ConeGeometry(1,1,10)
@@ -51,35 +49,95 @@ function shrub(x,z,r,flowers=false){
   }
   shade(x,z,3*r,3*r,.49,height(x,z)+.043)
 }
+// Keep the pots well inside the panes, with a clear aisle down the middle.
+function planter(x,z,y,r,h,color){
+  const rim=y+r*1.64
+  place(pot,color,x,y+r*.82,z,r,r*1.64,r)
+  cyl(color,x,rim-.036,z,r*1.06,.07)
+  cyl(0x483526,x,rim,z,r*.93,.01)
+  cyl(timber,x,rim+h*.36,z,.016,h*.72)
+  for(let i=0;i<7;i++){
+    const a=2.4*i,u=x+Math.cos(a)*r*.66,v=z+Math.sin(a)*r*.66
+    const top=rim+h*(.38+i*.085)
+    beam(timber,[x,top-h*.21,z],[u,top,v],.018)
+    place(leaf,greens[i%greens.length],u,top,v,r*.78,r*.62,r*.72,a,.38)
+  }
+}
+
 function glasshouse(x,z,old=false){
   const base=height(x,z)
   const frame=old?0x755d43:0xfffcf5
-  const mat=new T.MeshStandardMaterial({color:0xabcaca,transparent:true,opacity:.29,depthWrite:false,side:T.DoubleSide})
-  const panes=mesh(new T.BoxGeometry(4.3,1.72,2.42),mat,x,base+.927,z,false)
-  panes.renderOrder=1
-  for(let s of [-1,1]){
-    const pane=mesh(new T.PlaneGeometry(4.56,1.72),mat,x,base+2.275,z+s*.603,false)
-    pane.rotation.x=-pi/2+s*.717
+  const end=2.18,side=1.22,sill=.16,eave=1.79,ridge=2.94
+  const jamb=.56,lintel=2.28
+  const shoulder=ridge-(ridge-eave)*jamb/side
+  // Glaze the faces individually so the open doorway is clear all the
+  // way up to the lintel. The roof and gables share the same pitch.
+  const glass=[]
+  function pane(a,b,c,d){
+    glass.push(...a,...b,...c)
+    if(d)glass.push(...a,...c,...d)
   }
   local(x,base,z,0,()=>{
-    box(0x887b65,0,.057,0,4.409,.091,2.55)
+    box(0x544d43,0,.103,0,2*end,.12,2*side)
+    box(0xb6a891,0,sill,0,2*end,.023,2*side)
     for(let i=0;i<=8;i++){
-      let u=-2.18+i*.545
-      for(let s of [-1,1]){
-        box(frame,u,.936,s*1.22,.056,1.737,.061)
-        beam(frame,[u,1.787,1.251*s],[u,2.837,0],.063)
-        if(!i||i===8)box(frame,u,1.189,s*.513,.057,2.193,.055)
+      const u=end*(i/4-1)
+      const w=i===0||i===8?.083:.044
+      for(const s of [-1,1]){
+        box(frame,u,(eave+sill)/2,s*side,w,eave-sill,.06)
+        beam(frame,[u,eave,s*side],[u,ridge,0],w)
       }
-      cyl(0x965f44,u,.262,.816,.174,.31)
-      place(leaf,pick(greens),u,.624,.816,.227,.397,.284)
     }
-    for(let s of [-1,1]){
-      for(let y of [.154,1.792])box(frame,0,y,s*1.222,4.54,.083,.092)
-      box(frame,s*2.186,1.807,0,.073,.069,2.43)
-      box(frame,s*2.193,2.25,0,.056,1.035,.062)
+    for(const s of [-1,1]){
+      const edge=s*side,j=s*jamb
+      pane([-end,sill,edge],[end,sill,edge],[end,eave,edge],[-end,eave,edge])
+      pane([-end,eave,edge],[end,eave,edge],[end,ridge,0],[-end,ridge,0])
+      for(const y of [sill,eave])box(frame,0,y,edge,4.45,.073,.084)
+      // Fixed panels flank the entrance. The opposite end is fully glazed.
+      pane([-end,sill,edge],[-end,sill,j],[-end,shoulder,j],[-end,eave,edge])
+      for(const u of [-end,end])box(frame,u,(shoulder+sill)/2,j,.074,shoulder-sill,.066)
+      box(frame,-end,sill,(edge+j)/2,.077,.073,side-jamb)
     }
-    box(frame,0,2.831,0,4.61,.094,.096)
+    pane([end,sill,-side],[end,sill,side],[end,eave,side],[end,eave,-side])
+    pane([end,eave,-side],[end,eave,side],[end,ridge,0])
+    pane([-end,lintel,-jamb],[-end,lintel,jamb],[-end,shoulder,jamb],[-end,shoulder,-jamb])
+    pane([-end,shoulder,-jamb],[-end,shoulder,jamb],[-end,ridge,0])
+    box(frame,end,eave,0,.073,.069,2*side)
+    box(frame,end,(ridge+sill)/2,0,.054,ridge-sill,.049)
+    box(frame,-end,lintel,0,.084,.071,2*jamb)
+    box(frame,-end,(ridge+lintel)/2,0,.049,ridge-lintel,.044)
+    box(old?frame:0x8b9497,0,ridge,0,4.53,.083,.089)
+
+    // The white greenhouse has two narrow doors opening onto a round step.
+    if(!old){
+      cyl(0x928879,-end,.083,0,.58,.083,.49)
+      for(const s of [-1,1]){
+        const j=s*jamb
+        pane([-end,.24,j],[-end-jamb,.24,j],[-end-jamb,lintel,j],[-end,lintel,j])
+        box(frame,-end-jamb,1.23,j,.054,2.1,.064)
+        for(const y of [.24,.83,lintel])box(frame,-end-jamb/2,y,j,jamb,y===.24?.14:.056,.062)
+        box(ink,-end-jamb,1.15,j+s*.052,.023,.135,.033)
+        planter(-end-.28,s*.92,.044,.175,s===1?.64:.36,s===1?0xa75b38:0x857460)
+        cyl(ink,-1.5,2.36,s*.37,.008,.41)
+        oval(white,-1.5,2.09,s*.37,.107)
+      }
+      // Narrow roof vents and their hinges on the garden-facing slope.
+      for(const u of [-1.09,.545]){
+        const point=(x,t)=>[x,ridge-(ridge-eave)*t+.045,side*t]
+        for(const t of [.08,.51])beam(frame,point(u,t),point(u+.545,t),.042)
+        for(const x of [u,u+.545])beam(frame,point(x,.08),point(x,.51),.042)
+      }
+    }
+    for(let i=0;i<9;i++){
+      const u=(i%5-2)*.77
+      planter(u,i<5?.78:-.78,.172,.184,.48+(i*3%5)*.145,pick([0x98563c,0x5b483d,0x645956]))
+    }
   })
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(glass,3))
+  geo.computeVertexNormals()
+  const mat=new T.MeshStandardMaterial({color:0xb3d9dc,roughness:.23,transparent:true,opacity:.24,depthWrite:false,side:T.DoubleSide})
+  mesh(geo,mat,x,base,z,false).renderOrder=1
 }
 function pickets(x,z,n,turn=0,h=.9){
   local(x,0,z,turn,()=>{
@@ -96,6 +154,31 @@ function paving(x,z,w,d){
     }
   })
   floor(x,z,w,d,map,height(x,z)+.041)
+}
+function gardenPath(){
+  const [door]=garden.find(([,,type])=>type==='french')
+  // Continue the orchard path across the lawn, turning towards the
+  // French doors as it passes the greenhouse terrace.
+  const curve=new T.CubicBezierCurve3(
+    new T.Vector3(-.43,0,11.2),new T.Vector3(-.43,0,6.6),
+    new T.Vector3(door,0,7.1),new T.Vector3(door,0,4.36)
+  )
+  const steps=40,width=.61
+  const geo=new T.PlaneGeometry(1,1,1,steps)
+  for(let i=0;i<=steps;i++){
+    const p=curve.getPointAt(i/steps),t=curve.getTangentAt(i/steps)
+    for(let j=0;j<2;j++){
+      const offset=(.5-j)*width
+      geo.attributes.position.setXYZ(i*2+j,p.x-t.z*offset,.035,p.z+t.x*offset)
+    }
+  }
+  geo.computeVertexNormals()
+  const map=grain('#b4a78e')
+  const ctx=map.image.getContext('2d')
+  ctx.fillStyle='#83775f'
+  ctx.fillRect(0,0,map.image.width,10)
+  map.repeat.y=Math.round(curve.getLength()/width)
+  mesh(geo,new T.MeshStandardMaterial({map}),0,0,0,false)
 }
 // From 2:49 to 3:44 the camera goes from gravel to the raised terrace,
 // through the picket gate and along the grass below its stone wall.
@@ -167,9 +250,9 @@ export function exterior(){
   paving(0,3.982,22.731,.77)
   paving(12.882,.067,3.32,8.941)
   paving(6.078,9.922,6.189,4.3)
-  floor(-.433,8.232,.551,7.705,grain('#ad9d79'),.026)
+  gardenPath()
   hedge([[-11.22,5.56],[-11.22,11.84],[-12.45,12.28],[-13.06,12.45]],1.18)
-  for(let i of [-9.62,-6.36,-2.95,1.82,4.51,8.29,10.1])shrub(i,4.579,.397,true)
+  for(let i of [-9.62,-6.36,-4.62,1.82,4.51,8.29,10.1])shrub(i,4.579,.397,true)
   for(let i of [7.91,8.92,10.05]){
     cyl(ink,i,.19,-4.119,.247,.377)
     shrub(i,-4.119,.472)
@@ -177,7 +260,7 @@ export function exterior(){
   shrub(11.374,7.73,1.223,true)
   shrub(-9.17,11.054,1.132,true)
   tree(-7.58,10.18,4.433,false,true)
-  tree(10.287,10.836,5.059,false,true)
+  tree(10.98,11.42,5.059,false,true)
   glasshouse(6.19,10.16)
   cyl(0x827054,-3.588,.214,-8,.863,.408)
   cyl(0x5f594e,-3.588,.431,-8,.87,.071)
@@ -282,12 +365,11 @@ function approach(){
        [-18.64,16.27,1.22],[-20.23,16.51,1.53],[-13.21,12.97,.73]])verge(x,z,r)
 }
 export function grounds(){
-  buildings()
   solar()
   glasshouse(-34.151,-3.279,true)
   approach()
   fieldFences()
-  for(const [x,z,h] of [[-23.38,-4.18,5],[-29,-5,4.4],[-32,-23,5],[-24,-22,5],[-20.18,-26.78,6],[3,-17,6],[9,-16,9],[-17,17,7],[-12,22,8],[-5,14,7],[4,19,8],[9,19,8],[-12,35,5],[9.45,38,5]])tree(x,z,h)
+  for(const [x,z,h] of [[-23.38,-4.18,5],[-29,-5,4.4],[-32,-23,5],[-24,-22,5],[-20.18,-26.78,6],[3,-17,6],[9,-16,9],[-17,17,7],[-12,22,8],[-5,14,7],[4,19,4.6],[9,19,5.1],[-12,35,5],[9.45,38,5]])tree(x,z,h)
   for(let i=0;i<10;i++)verge(11.41-i*.231,13.1+i*1.84,1+rand()*.68)
   for(let i=0;i<16;i++){
     const x=-4.83+i*1.41
@@ -322,23 +404,6 @@ export function grounds(){
   for(let i=0;i<15;i++)verge(-5.97+.35*rand(),43+i*1.88,.86+rand()*.43)
   local(0,height(0,36),0,0,shelter)
 }
-// The optional hand-traced walk follows the same terrain as the planting.
-export function trace(points,color,r){
-  const group=new T.Group()
-  const path=[]
-  for(let i=1;i<points.length;i++){
-    const [x,z]=points[i-1],[u,v]=points[i],count=Math.ceil(Math.hypot(u-x,v-z))
-    for(let j=i===1?0:1;j<=count;j++){
-      const a=x+(u-x)*j/count,b=z+(v-z)*j/count
-      path.push(new T.Vector3(a,height(a,b)+.18,b))
-    }
-  }
-  const mat=new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false})
-  const tube=new T.TubeGeometry(new T.CatmullRomCurve3(path),path.length*2,r,8)
-  const line=new T.Mesh(tube,mat)
-  line.renderOrder=12;group.add(line)
-  return group
-}
 export function context(){
   for(let i=0;i<12;i++){
     const x=211+rand()*2,z=-61+i*3.27
@@ -354,19 +419,3 @@ export function context(){
   for(let i=0;i<370;i++)box(pick([0xb5dad3,0x77b8bd,0x88c3cd]),366+rand()*85,seaLevel+.14,rand()*309-135,.56,.03,1+rand()*9)
   for(let i=0;i<5;i++)tree(-125+i*14,2+i*1.9,6+rand()*3)
 }
-// Keep the original sketch in site.json. Constrain the displayed line to
-// the steps, gates and paving where the video resolves the turns.
-export const outdoorTrack=[
-  [0,-22.73,-5.82],[3,-22.41,-4.5],[6,-22.28,-1.37],[14,...kml[2]],[16,...kml[3]],[24,-25.2,-5.7],
-  [32,...kml[4]],[41,...kml[5]],[54,-22.87,-22.23],[60,-19.87,-23.59],[63,-19.62,-21.41],[68,-19.56,-16.88],[69,...kml[7]],
-  [78,...kml[8]],[90,...kml[9]],[104,-8.85,-24.71],[115,...kml[11]],
-  [123,...kml[12]],[126,...kml[13]],[133,...kml[14]],[141,...kml[15]],
-  [169,...kml[16]],[179,12.07,-3.97],[183,13.12,.8],[187,13.94,-5.42],[190,13.94,-6.72],
-  [195,...kml[18]],[206,17.3,.24],[218,15.84,9.91],[240,13.56,34.6],
-  [259,...kml[20]],[265,...kml[21]],[286,...kml[22]],[305,-2.7,43.63],
-  [313,-3.83,39.97],[318,-4.96,38.21],[323,-.12,38.25],[326,1.08,38.35],
-  [329,1.08,36.11],[336,2.23,36.1],[344,1.12,36.1],[353,1.02,31.86],
-  [363,-.43,22.1],[370,...kml[28]],[395,...kml[29]],[404,...kml[30]],
-  [416,...kml[31]],[443,...kml[32]],[449,...kml[33]],[460,...kml[34]],[470,...kml[35]]
-]
-export const walk=outdoorTrack.map(([,x,z])=>[x,z])

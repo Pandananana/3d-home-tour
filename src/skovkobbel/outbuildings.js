@@ -2,7 +2,6 @@ import {box,beam,cyl,local,shade,place,cylinder,leaf as ivy} from '../drawing.js
 import {white,timber,ink,slate,panel} from './house.js'
 import {gate,wireFence} from './fences.js'
 import {garageSteps,rackEnd,yardGate,rackBack} from './layout.js'
-import {terrain} from './terrain.js'
 import {wall} from './interior.js'
 
 const red=0x9c3428,steel=0x9e9a8c,pi=Math.PI
@@ -189,6 +188,8 @@ function bank(cut){
   }
 }
 export function buildings(cut=false){
+  shade(-15.15,-20.34,9,12,.39)
+  shade(-25.8,-11.55,12,10,.43)
   garage(cut)
   workshop(cut)
   woodStore(cut)
@@ -197,10 +198,4 @@ export function buildings(cut=false){
     for(let i=0;i<2;i++)box(steel,-25.72,1.5+i*.53,-15.75,8.33,.066,.071)
     for(let i=0;i<27;i++)box(steel,-29.62+i*.3,1.76,-15.75,.058,.54,.06)
   }
-}
-export function outbuildings(cut){
-  terrain('yard')
-  shade(-15.15,-20.34,9,12,.39)
-  shade(-25.8,-11.55,12,10,.43)
-  buildings(cut)
 }

@@ -9,35 +9,41 @@
 <body>
 <main id="stage">
 <canvas tabindex="0" aria-label="3D house. Drag to orbit, shift-drag to pan and scroll to zoom. Use arrow keys to rotate and plus or minus to zoom."></canvas>
-<div id="pins"></div>
+<div id="hover" hidden></div>
 </main>
 <header>
 <div id="brand"><svg viewBox="0 0 56 40" class="mark" aria-hidden="true"><path d="M2 21 13 5h29l11 16H2m4 0v14h44V21M1 35h54M33 5V1h5v4M23 35V24h9v11m-21-9h6v5h-6zm27 0h6v5h-6zM17 17v-5l4-3 4 3v5zm13 0v-5l4-3 4 3v5z"/></svg>The Thatched House</div>
-<nav aria-label="Select a level">
-<button data-icon="home">Exterior</button>
-<button data-icon="ground">Ground floor</button>
-<button data-icon="upper">Upper floor</button>
-</nav>
 <div class="group">
-<button id="photos" data-icon="photos" title="All photos" aria-label="All photos"><span>Photos</span></button>
-<button id="info" data-icon="info" title="About this model" aria-label="About this model"></button>
-<button id="full" data-icon="expand" title="Full screen" aria-label="Full screen"></button>
+<button id="photos" data-icon="photos">Photos</button>
+<button id="more" popovertarget="options" aria-label="More options" data-icon="more"></button>
 </div>
 </header>
-<aside>
-<div class="tool">
-<button id="labels" title="Photo markers" aria-label="Photo markers" data-icon="pin" aria-pressed="true"></button>
-<button id="top" title="Overhead view" aria-label="Overhead view" data-icon="plan" aria-pressed="false"></button>
-<button id="reset" title="Reset view" aria-label="Reset view" data-icon="reset"></button>
+<div id="options" popover>
+<button id="tour" data-icon="play">Start guided tour</button>
+<button id="full" data-icon="expand">Full screen</button>
+<button id="info" data-icon="info">About this model</button>
 </div>
+<div id="roomPhotos" hidden></div>
+<aside>
+<button id="reset" title="Reset view" aria-label="Reset view" data-icon="reset" hidden></button>
 <div class="tool">
 <button id="plus" data-icon="plus" title="Zoom in" aria-label="Zoom in"></button>
 <button id="minus" data-icon="minus" title="Zoom out" aria-label="Zoom out"></button>
 </div>
 </aside>
-<div id="hint"><span data-icon="orbit">Drag to rotate</span><i></i><span data-icon="scroll">Scroll to zoom</span></div>
+<div id="hint"></div>
 <footer>
-<button id="start" data-icon="play">Start guided tour</button>
+<div id="browse">
+<nav aria-label="Explore the property">
+<button id="inside">See inside</button>
+<div id="floors" class="switch" hidden>
+<button id="ground">Ground floor</button>
+<button id="upper">Upper floor</button>
+</div>
+</nav>
+<button id="start" data-icon="play">Guided tour</button>
+<button id="leave" data-icon="prev" hidden></button>
+</div>
 <section hidden id="card">
 <button id="preview" aria-label="Enlarge room photo"><img alt=""><span data-icon="expand"></span></button>
 <div class="caption" aria-live="polite"><small></small><h2></h2><p></p></div>
@@ -51,7 +57,7 @@
 <h1>The Thatched House</h1>
 <p>The floor plan shows a 19.25 × 8.20 m footprint. The eaves are about 2.5 m high.</p>
 <p>The model follows the supplied floor plan. Room uses, furniture and a few doorways are based on the walkthrough. Dimensions, roof slopes and landscaping are approximate. Cutaway views lower the walls to reveal the rooms. The grounds and outbuildings are outside the model’s scope.</p>
-<p>Choose a level, then select a camera to see a video still. Drag to rotate, use two fingers or Shift and drag to pan, and pinch or scroll to zoom. Use the arrow keys to rotate or move between tour stops.</p>
+<p>Select the house to see inside. Choose a floor or select the stairs. Drag vertically to look straight down. Drag to rotate, use two fingers or Shift and drag to pan, and pinch or scroll to zoom. Use the arrow keys to rotate or move between tour stops.</p>
 </dialog>
 <dialog id="gallery">
 <button class="exit" aria-label="Close" data-icon="close"></button>

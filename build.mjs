@@ -1,20 +1,25 @@
 import { build } from 'esbuild'
-import { readFileSync,writeFileSync,mkdirSync,readdirSync } from 'node:fs'
+import { readFileSync,writeFileSync,mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const read=file=>readFileSync(file,'utf8')
 const image=file=>'data:image/jpeg;base64,'+readFileSync(file).toString('base64')
 const houses=[
-  {name:'Skovkobbel 2',path:'skovkobbel-2',file:'Skovkobbel 2',module:'skovkobbel/tour',photos:'photos/skovkobbel',cover:'1',skov:true},
-  {name:'Lillebæltvej 6',path:'lillebaeltvej-6',file:'The Thatched House',module:'lillebaeltvej',photos:'photos',cover:'front'}
+  {name:'Skovkobbel 2',path:'skovkobbel-2',file:'Skovkobbel 2',module:'skovkobbel/tour',cover:'photos/skovkobbel/1.jpg',skov:true},
+  {name:'Lillebæltvej 6',path:'lillebaeltvej-6',file:'The Thatched House',module:'lillebaeltvej',cover:'photos/lillebaeltvej-model.jpg'}
 ]
 let landing=read('src/homes.html')
 for(const house of houses){
-  const {name,path,file,module,photos,skov}=house
-  const stills=Object.fromEntries(readdirSync(photos).filter(n=>n.endsWith('.jpg')).map(n=>[n.slice(0,-4),image(photos+'/'+n)]))
+  const {name,path,file,module,skov}=house
+  // Only numbered originals from the listing may enter the public bundles.
+  const listing=skov?JSON.parse(read('src/skovkobbel/listing.json')):{}
+  const photos=Object.entries(listing).map(([number,[title,stop]])=>{
+    if(!/^\d+$/.test(number))throw Error('Expected a listing photo number')
+    return {title,stop,src:image('photos/skovkobbel/'+number+'.jpg')}
+  })
   const {outputFiles}=await build({
     entryPoints:['src/app.js'],bundle:true,minify:true,write:false,format:'iife',
-    alias:{'#tour':resolve('src/'+module+'.js')},define:{STILLS:JSON.stringify(stills)}
+    alias:{'#tour':resolve('src/'+module+'.js')},define:{LISTING_PHOTOS:JSON.stringify(photos)}
   })
   let page=read('src/index.html').replaceAll('The Thatched House',name)
   if(skov)page=page.replace('<body>','<body class="skov">')
@@ -28,7 +33,7 @@ for(const house of houses){
   mkdirSync('dist/'+path,{recursive:true})
   writeFileSync('dist/'+file+'.html',html)
   writeFileSync('dist/'+path+'/index.html',html.replace('id="brand">','id="brand"><a href="../index.html" title="All homes" aria-label="All homes"></a>'))
-  landing=landing.replace('COVER-'+path,()=>stills[house.cover])
+  landing=landing.replace('COVER-'+path,()=>image(house.cover))
 }
 writeFileSync('dist/index.html',landing)
 

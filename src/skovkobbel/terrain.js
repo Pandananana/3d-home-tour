@@ -7,7 +7,6 @@ const {lerp,smoothstep,clamp}=T.MathUtils
 export const seaLevel=-20.45
 export const forestEdge=x=>102-clamp((x-70)*.081,0,20)+3*Math.sin(x*.029)
 export const frames={
-  house:[-16.5,-11.5,22,12.5,-2.97],
   yard:[-31.5,-26,3,-3.5,-2.95],
   grounds:[-44,-68,29,127,-10.2],
   coast:[-130,-140,454,180,-23.5]
@@ -65,7 +64,7 @@ export function height(x,z){
   return y
 }
 function cover(mode,left,top,right,bottom){
-  const size=['coast','grounds'].includes(mode)?2048:1024
+  const size=mode==='yard'?1024:2048
   const map=texture(size,(ctx,n)=>{
     ctx.scale(n/(right-left),n/(bottom-top))
     ctx.translate(-left,-top)
@@ -137,7 +136,7 @@ function cover(mode,left,top,right,bottom){
   return map
 }
 // Sample more closely at the retaining wall and under the two building
-// groups. Reuse the same axes on all four models so the edges line up.
+// groups. Reuse the same axes in the private review so the edges line up.
 function axis(lo,hi,near,far){
   const a=[]
   for(let t=lo;t<hi;){
@@ -146,6 +145,53 @@ function axis(lo,hi,near,far){
   }
   a.push(hi)
   return a
+}
+// Keep the courtyard and lawn detailed at house scale. Assign their cells
+// a finer texture on the same continuous terrain, with shared edge normals.
+function coastMaterials(geo,xs,zs,coast){
+  const left=-54,top=-43,right=34,bottom=47
+  const detail=cover('detail',left,top,right,bottom)
+  // Blend the outer strip with the surrounding field at its native scale.
+  const ctx=detail.image.getContext('2d')
+  const n=detail.image.width
+  ctx.resetTransform()
+  ctx.save()
+  ctx.globalCompositeOperation='destination-out'
+  ctx.translate(n/2,n/2)
+  const fade=ctx.createLinearGradient(-n/2,0,-n*.36,0)
+  fade.addColorStop(0,'black')
+  fade.addColorStop(1,'transparent')
+  ctx.fillStyle=fade
+  for(let side=0;side<4;side++){
+    ctx.fillRect(-n/2,-n/2,n,n)
+    ctx.rotate(Math.PI/2)
+  }
+  ctx.restore()
+  const [x0,z0,x1,z1]=frames.coast
+  const src=coast.map.image
+  const sx=src.width/(x1-x0),sz=src.height/(z1-z0)
+  ctx.globalCompositeOperation='destination-over'
+  ctx.drawImage(src,(left-x0)*sx,(top-z0)*sz,(right-left)*sx,(bottom-top)*sz,0,0,n,n)
+  detail.channel=1
+  const uv=geo.attributes.uv.clone()
+  const original=geo.index.array
+  const indices=new Uint32Array(original.length)
+  let start=0,end=indices.length
+  for(let j=0;j<zs.length;j++)for(let i=0;i<xs.length;i++){
+    const x=xs[i],z=zs[j]
+    uv.setXY(j*xs.length+i,(x-left)/(right-left),1-(z-top)/(bottom-top))
+    if(i===xs.length-1||j===zs.length-1)continue
+    const offset=6*(j*(xs.length-1)+i)
+    const local=x>=left&&x<right&&z>=top&&z<bottom
+    if(local)end-=6
+    indices.set(original.subarray(offset,offset+6),local?end:start)
+    if(!local)start+=6
+  }
+  geo.setAttribute('uv1',uv)
+  geo.setIndex(new T.BufferAttribute(indices,1))
+  geo.addGroup(0,start,0)
+  geo.addGroup(end,indices.length-end,1)
+  return [coast,new T.MeshStandardMaterial({vertexColors:true,map:detail})]
 }
 export function terrain(mode){
   const [left,top,right,bottom,base]=frames[mode]
@@ -166,7 +212,8 @@ export function terrain(mode){
     colors.fill(relief,3*i,3*i+3)
   }
   geo.setAttribute('color',new T.BufferAttribute(colors,3))
-  mesh(geo,new T.MeshStandardMaterial({vertexColors:true,map:cover(mode,left,top,right,bottom)}),0,0,0,false)
+  const surface=new T.MeshStandardMaterial({vertexColors:true,map:cover(mode,left,top,right,bottom)})
+  mesh(geo,mode==='coast'?coastMaterials(geo,xs,zs,surface):surface,0,0,0,false)
   const sides=new T.BufferGeometry(),vertices=[],indices=[]
   for(const line of [xs.map(x=>[x,top]),xs.map(x=>[x,bottom]),zs.map(z=>[left,z]),zs.map(z=>[right,z])]){
     line.forEach(([x,z],i)=>{
