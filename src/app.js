@@ -518,7 +518,7 @@ function visit(i,instant=false){
   const image=photos[firstPhoto(stop)]
   $('#preview').hidden=!image
   if(image){
-    $('#preview img').src=image.src
+    $('#preview img').src=image.thumb??image.src
     $('#preview img').alt=image.title
   }
   $('#card p').textContent=stop.note
@@ -562,11 +562,11 @@ function openPhoto(i){
 }
 function grid(){
   album=photos
-  if(!$('#grid div').childElementCount)photos.forEach(({title,src},i)=>{
+  if(!$('#grid div').childElementCount)photos.forEach(({title,src,thumb:preview},i)=>{
     const thumb=document.createElement('button')
     thumb.innerHTML='<img alt="" loading="lazy"><span></span>'
     thumb.lastChild.textContent=title
-    thumb.firstChild.src=src
+    thumb.firstChild.src=preview??src
     thumb.onclick=()=>openPhoto(i)
     $('#grid div').append(thumb)
   })

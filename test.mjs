@@ -1,5 +1,6 @@
 import {testSkovkobbel} from './test-skovkobbel.mjs'
 import { chromium } from 'playwright'
+import sharp from 'sharp'
 import { pathToFileURL } from 'node:url'
 import { mkdirSync, existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -7,7 +8,7 @@ import assert from 'node:assert/strict'
 const jpeg=path=>readFileSync('photos/'+path+'.jpg').toString('base64')
 const listing=Array.from({length:27},(_,i)=>jpeg('skovkobbel/'+(i+1)))
 for(const [file,expected] of [
- ['index',[listing[0],jpeg('lillebaeltvej-model')]],
+ ['index',[]],
  ['Skovkobbel 2',listing],['skovkobbel-2/index',[]],
  ['The Thatched House',[]],['lillebaeltvej-6/index',[]]
 ]){
@@ -20,8 +21,26 @@ const web='dist/skovkobbel-2/'
 const viewer=readFileSync(web+'tour.js','utf8')
 assert(!viewer.includes('data:image/jpeg'))
 assert(viewer.length+readFileSync(web+'index.html').length<1_000_000)
-const paths=Array.from(viewer.matchAll(/"src":"(photos\/[^"]+)"/g),match=>match[1])
-assert.deepEqual(paths.map(path=>readFileSync(web+path).toString('base64')),listing)
+// Compare downsampled pixels to check the source of each lossy WebP.
+async function checkPhoto(path,original,maxWidth){
+ const meta=await sharp(path).metadata()
+ assert.equal(meta.format,'webp')
+ assert(meta.width<=maxWidth)
+ const pixels=file=>sharp(file).resize(32,32,{fit:'fill',fastShrinkOnLoad:false}).raw().toBuffer()
+ const [a,b]=await Promise.all([pixels(path),pixels(original)])
+ const error=a.reduce((sum,value,i)=>sum+Math.abs(value-b[i]),0)/a.length
+ assert(error<4,'Unexpected photo source for '+path)
+}
+await checkPhoto(web+'cover.webp','photos/skovkobbel/1.jpg',960)
+await checkPhoto('dist/lillebaeltvej-6/cover.webp','photos/lillebaeltvej-model.jpg',960)
+for(let i=1;i<=listing.length;i++){
+ const source='photos/skovkobbel/'+i+'.jpg'
+ for(const [suffix,width] of [['.webp',1600],['-small.webp',480]]){
+   const path='photos/'+i+suffix
+   assert(viewer.includes('"'+path+'"'))
+   await checkPhoto(web+path,source,width)
+ }
+}
 mkdirSync('checks',{recursive:true})
 const browser=await chromium.launch({
   executablePath:process.env.CHROMIUM_PATH,
@@ -61,7 +80,10 @@ async function testLoading(browser){
  assert.deepEqual(images,[])
  await page.click('#start')
  await page.locator('#preview img').evaluate(el=>el.decode())
- assert.deepEqual(images,['photos/17.jpg'])
+ assert.deepEqual(images,['photos/17-small.webp'])
+ await page.click('#preview')
+ await page.locator('#lightbox img').evaluate(el=>el.decode())
+ assert.deepEqual(images,['photos/17-small.webp','photos/17.webp'])
  await page.close()
  console.log('Passed delayed loading, retry, and on-demand listing photos.')
 }

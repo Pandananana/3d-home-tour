@@ -1,5 +1,6 @@
 import { build } from 'esbuild'
-import { readFileSync,writeFileSync,mkdirSync,copyFileSync } from 'node:fs'
+import sharp from 'sharp'
+import { readFileSync,writeFileSync,mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const read=file=>readFileSync(file,'utf8')
@@ -15,12 +16,18 @@ for(const house of houses){
   mkdirSync(skov?dir+'/photos':dir,{recursive:true})
   // Only numbered originals from the listing may enter the public bundles.
   const listing=skov?JSON.parse(read('src/skovkobbel/listing.json')):{}
-  const photos=Object.entries(listing).map(([number,[title,stop]])=>{
+  const photos=[],embedded=[]
+  for(const [number,[title,stop]] of Object.entries(listing)){
     if(!/^\d+$/.test(number))throw Error('Expected a listing photo number')
-    const src='photos/'+number+'.jpg'
-    copyFileSync('photos/skovkobbel/'+number+'.jpg',dir+'/'+src)
-    return {title,stop,src}
-  })
+    const original='photos/skovkobbel/'+number+'.jpg'
+    const src='photos/'+number+'.webp',thumb='photos/'+number+'-small.webp'
+    await Promise.all([
+      sharp(original).webp({quality:82}).toFile(dir+'/'+src),
+      sharp(original).resize({width:480}).webp({quality:74}).toFile(dir+'/'+thumb)
+    ])
+    photos.push({title,stop,src,thumb})
+    embedded.push({title,stop,src:image(original)})
+  }
   const {outputFiles}=await build({
     entryPoints:['src/app.js'],bundle:true,minify:true,write:false,format:'iife',
     alias:{'#tour':resolve('src/'+module+'.js')}
@@ -41,9 +48,9 @@ for(const house of houses){
   writeFileSync(dir+'/index.html',html
     .replace('id="brand">','id="brand"><a href="../index.html" title="All homes" aria-label="All homes"></a>')
     .replace('<!--viewer-->','<script defer src="tour.js" onerror="showLoadError()"></script>'))
-  const embedded=photos.map(p=>({...p,src:image(dir+'/'+p.src)}))
   writeFileSync('dist/'+file+'.html',html.replace('<!--viewer-->',()=>'<script>'+script(embedded)+'</script>'))
-  landing=landing.replace('COVER-'+path,()=>image(house.cover))
+  await sharp(house.cover).resize({width:960,withoutEnlargement:true}).webp({quality:78}).toFile(dir+'/cover.webp')
+  landing=landing.replace('COVER-'+path,path+'/cover.webp')
 }
 writeFileSync('dist/index.html',landing)
 

@@ -4,7 +4,7 @@ Open [the home selector](dist/index.html) in a browser with WebGL 2. The selecto
 
 To share a single offline file, use [Skovkobbel 2.html](dist/Skovkobbel%202.html) or [The Thatched House.html](dist/The%20Thatched%20House.html). Each bundles Three.js and its own model. Skovkobbel also includes the listing photographs. The optional Nybolig link opens the live listing.
 
-For GitHub Pages, publish `dist/index.html`, `dist/lillebaeltvej-6/` and `dist/skovkobbel-2/` together. Each tour displays a loading bar while its `tour.js` downloads and prepares the first view. Skovkobbel loads images from its `photos/` folder when visitors open the gallery, a room photo or a guided stop.
+For GitHub Pages, publish `dist/index.html`, `dist/lillebaeltvej-6/` and `dist/skovkobbel-2/` together. Each tour displays a loading bar while its `tour.js` downloads and prepares the first view. The selector uses WebP cover images. Skovkobbel loads 480-pixel WebP previews for gallery tiles and tour cards, then loads the full-size WebP when visitors enlarge a photo.
 
 Select the house or **See inside** to open the ground floor. Choose a floor or select the stairs to move between levels. The viewing angle and scale stay the same when you switch floors. At Skovkobbel, cameras mark rooms with listing photos. Select a camera or its room to focus on it. Close the card to return to your previous view.
 
@@ -43,7 +43,7 @@ The [local review](review/index.html) uses `raw/lillebaeltvej-6/videos/main.MOV`
 
 ## Development
 
-- Run `npm ci`, then `npm run build`. Building from the checked-in images and local geometry needs no videos or network connection after installation.
+- With Node.js 20.9 or later, run `npm ci`, then `npm run build`. The build uses Sharp to create the WebP images and embeds the source JPEGs in the standalone Skovkobbel file. Building from the checked-in images and local geometry needs no videos or network connection after installation.
 - Run `npm test` after building. Playwright uses Chromium or local Chrome on macOS. Set `CHROMIUM_PATH` for a custom executable or run `npx playwright install chromium`. Screenshots go to `checks/`.
 - The shared viewer, styles and drawing helpers are in `src/app.js`, `src/style.css` and `src/drawing.js`. Room and stair hit areas in `src/destinations.js` use the cutaway coordinates in metres. Skovkobbel's models, captions and viewpoints live in `src/skovkobbel/`. Lillebæltvej uses `src/model.js` and `src/lillebaeltvej.js`.
 - To resize the listing photographs and regenerate the map coordinates from the KML, install FFmpeg and run `python3 reconstruction/skovkobbel.py` from the repository root. The build only includes numbered photos in `src/skovkobbel/listing.json` and the rendered cover `photos/lillebaeltvej-model.jpg`. Video frames are excluded from public builds.
