@@ -2,7 +2,7 @@
 
 ## Dimensions and orientation
 
-The two drawings in `plantegning.jpg` have different scales. Each storey uses the room dimensions and opening positions on its own drawing. The model uses metres. Positive X follows the ridge toward the water, about 20.5° north of east. Positive Z faces the garden. The courtyard is above the house in a desktop overhead floor view.
+The two drawings in `raw/skovkobbel-2/floorplans/plantegning.jpg` have different scales. Each storey uses the room dimensions and opening positions on its own drawing. The model uses metres. Positive X follows the ridge toward the water, about 20.5° north of east. Positive Z faces the garden. The courtyard is above the house in a desktop overhead floor view.
 
 The ground plan's clear room widths total 21.49 m along the garden. Three partitions of about 12 cm and exterior walls of about 45 cm give a length close to 22.8 m. The 6.64 m interior depth plus the exterior walls gives roughly 7.5 m. These dimensions agree with the 171 m² footprint in [the BBR data shown by Boligsiden](https://www.boligsiden.dk/adresse/skovkobbel-2-6440-augustenborg). The [Nybolig listing](https://www.nybolig.dk/villa/6440/skovkobbel/n210002/n2100020000591) gives 276 m² of living area across both floors. Roof heights, thicknesses and stair rises are estimates.
 
@@ -35,7 +35,7 @@ The 2.52 m bathroom connects the east landing to the 1.40 m service room. The wa
 
 ## Grounds
 
-The projection in `skovkobbel.py` uses a local origin near the ridge at 54.957195° N, 10.01305° E. Fitting the 36 KML waypoints to the supplied route image placed this origin at about pixel (641, 510) with about 7.38 pixels per metre. The KML coordinates remain in the source file. The model leaves the property outline hidden. The optional walk and private video dot share a track in `land.js`. The footage supplies intermediate waypoints around the steps, gates, east field path and return passage between the sheds.
+The owner’s KML and map screenshots are in `raw/skovkobbel-2/maps/`. The projection in `skovkobbel.py` uses a local origin near the ridge at 54.957195° N, 10.01305° E. Fitting the 36 KML waypoints to the supplied route image placed this origin at about pixel (641, 510) with about 7.38 pixels per metre. The KML coordinates remain in the source file. The model leaves the property outline hidden. The optional walk and private video dot share a track in `land.js`. The footage supplies intermediate waypoints around the steps, gates, east field path and return passage between the sheds.
 
 The owner's images and route were compared with [Esri World Imagery around the house](https://www.arcgis.com/home/webmap/viewer.html?center=10.01305,54.957195&level=19&basemap=satellite) and [the wider coastline](https://www.arcgis.com/home/webmap/viewer.html?center=10.015,54.957195&level=17&basemap=satellite). Imagery differs between zoom levels and dates. The current walkthrough takes precedence for structures and equipment. The model uses the maps to estimate the drive bend, field margins, shelter position, tree belts and irregular forest edge. No map tiles are embedded.
 

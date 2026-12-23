@@ -6,6 +6,15 @@ To share a single offline file, use [Skovkobbel 2.html](dist/Skovkobbel%202.html
 
 Drag to rotate, scroll or pinch to zoom, and Shift-drag or use two fingers to pan. Choose **Photos** to browse the gallery or **Start guided tour** to visit the stops. Select the photograph to enlarge it. Left and right arrow keys move through the stops. Escape closes a dialog or returns to the overview.
 
+## Raw inputs
+
+The private `raw/` folder uses the same address names as the tour URLs. It is ignored by Git. Keep a separate backup of the originals. The reviewed images in `photos/` are sufficient to build both tours.
+
+| Home | Folder | Contents |
+| --- | --- | --- |
+| Lillebæltvej 6 | `raw/lillebaeltvej-6/` | `videos/main.MOV` and `floorplans/floorplan.pdf` |
+| Skovkobbel 2 | `raw/skovkobbel-2/` | `videos/` for main, outbuildings and outside recordings, `floorplans/` for all four plans, `photos/` for 27 original photos and `maps/` for two screenshots and `land.kml` |
+
 ## Skovkobbel 2
 
 - Exterior shows the main house and the immediate garden. Ground floor and Upper floor lower the walls to show the rooms. The model keeps fitted features and omits movable furniture.
@@ -16,7 +25,7 @@ Drag to rotate, scroll or pinch to zoom, and Shift-drag or use two fingers to pa
 
 ### Private review
 
-Open [the local review](review/skovkobbel.html) after building, with the original folder at `skovkobbel_2/`. Choose Main house, Outbuildings or Outside, then a chapter, or scrub the original video. The dot interpolates between visually identified locations. The outdoor track uses the owner's rough route with the turns at the steps, gates and shelter adjusted from the video. The positions are estimates, especially during turns, stairs and pauses.
+Open [the local review](review/skovkobbel.html) after building, with `main.MOV`, `outbuildings.MOV` and `outside.MOV` in `raw/skovkobbel-2/videos/`. Choose Main house, Outbuildings or Outside, then a chapter, or scrub the original video. The dot interpolates between visually identified locations. The outdoor track uses the owner's rough route with the turns at the steps, gates and shelter adjusted from the video. The positions are estimates, especially during turns, stairs and pauses.
 
 ## Lillebæltvej 6 · The Thatched House
 
@@ -24,7 +33,7 @@ The plan gives an outside footprint of 19.25 × 8.20 m. The model retains the ow
 
 The cutaways shorten walls for visibility. Furniture, roof slopes and landscaping are approximate. The site base does not mark a property boundary. The separate garage is outside the model. See the [reconstruction notes](reconstruction/README.md).
 
-The [local review](review/index.html) requires IMG_8060.MOV in the project root. The Original and Floor plan buttons switch between the initial model and PDF layout. The arrow shows the phone direction. The estimated track can drift at the landing and dining table. The standalone page includes the address and 18 stills.
+The [local review](review/index.html) uses `raw/lillebaeltvej-6/videos/main.MOV`. The Original and Floor plan buttons switch between the initial model and PDF layout. The arrow shows the phone direction. The estimated track can drift at the landing and dining table. The standalone page includes the address and 18 stills.
 
 ## Development
 
@@ -32,4 +41,4 @@ The [local review](review/index.html) requires IMG_8060.MOV in the project root.
 - Run `npm test` after building. Playwright uses Chromium or local Chrome on macOS. Set `CHROMIUM_PATH` for a custom executable or run `npx playwright install chromium`. Screenshots go to `checks/`.
 - The shared viewer, styles and drawing helpers are in `src/app.js`, `src/style.css` and `src/drawing.js`. Skovkobbel's models, captions and viewpoints live in `src/skovkobbel/`. Lillebæltvej uses `src/model.js` and `src/lillebaeltvej.js`.
 - To regenerate the selected stills locally, install FFmpeg and run `python3 reconstruction/skovkobbel.py` or `python3 extract.py` from the repository root. The Skovkobbel script also regenerates the local map coordinates from the KML. Review changed stills before rebuilding.
-- Keep `review/`, `checks/`, raw map files, source photos and recordings private. Recordings include audio, people or location metadata. Only the generated tour pages and home selector are intended for sharing.
+- Keep `raw/`, `review/` and `checks/` private. Recordings include audio, people or location metadata. Only the generated tour pages and home selector are intended for sharing.

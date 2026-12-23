@@ -3,6 +3,8 @@ import concurrent.futures
 import subprocess
 from pathlib import Path
 
+source = Path('raw/lillebaeltvej-6/videos/main.MOV')
+
 # Timestamp in seconds, optional crop at the original 1920x1080 resolution, gamma
 shots = {
     'front':(14.4,'crop=1856:1044:0:0',1),
@@ -28,7 +30,7 @@ shots = {
 def extract(item):
     name,(time,crop,gamma)=item
     filters = [crop,'scale=1280:720:flags=lanczos',f'eq=gamma={gamma}:saturation=0.93','unsharp=5:5:0.55']
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-ss',str(time),'-i','IMG_8060.MOV','-map','0:v:0','-map_metadata','-1','-frames:v','1','-vf',','.join(filter(None,filters)),'-q:v','3',f'photos/{name}.jpg'],check=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-ss',str(time),'-i',str(source),'-map','0:v:0','-map_metadata','-1','-frames:v','1','-vf',','.join(filter(None,filters)),'-q:v','3',f'photos/{name}.jpg'],check=True)
 
 if __name__ == '__main__':
     Path('photos').mkdir(exist_ok=True)

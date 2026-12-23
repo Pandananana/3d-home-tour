@@ -6,7 +6,7 @@ import math
 import subprocess
 import xml.etree.ElementTree as ET
 
-source = Path('skovkobbel_2')
+source = Path('raw/skovkobbel-2')
 output = Path('photos/skovkobbel')
 output.mkdir(parents=True, exist_ok=True)
 
@@ -21,7 +21,7 @@ def project(pair):
 
 
 def map_data():
-    doc = ET.parse(source / 'map/land')
+    doc = ET.parse(source / 'maps/land.kml')
     traces = {}
     for name, tag in [('boundary', 'Polygon'), ('walk', 'LineString')]:
         coords = doc.find(f'.//{{*}}{tag}//{{*}}coordinates')
@@ -52,10 +52,10 @@ if __name__ == '__main__':
                             middle=96.6, living=111.6, stairs=134, bedroom=157.3, landing=144,
                             services=208.3, center=229.5, hall=242, west=260,
                             long=272, entry=304, shower=321)),
-        ('supporting', 1.1, dict(garage=16.7, workshop=42, store=72.5)),
-        ('outisde', 1.06, dict(solar=15, yard=94, meadow=105.6, path=206,
+        ('outbuildings', 1.1, dict(garage=16.7, workshop=42, store=72.5)),
+        ('outside', 1.06, dict(solar=15, yard=94, meadow=105.6, path=206,
                                paddock=255, shelter=314, garden=387))
     ]:
-        photos.extend((name, file+'.MOV', time, gamma) for name, time in shots.items())
+        photos.extend((name, f'videos/{file}.MOV', time, gamma) for name, time in shots.items())
     with ThreadPoolExecutor(4) as workers:
         list(workers.map(extract, photos))

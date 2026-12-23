@@ -29,12 +29,12 @@ const videos=[
     [310,-1.46,-1.78],[315,1.27,-2.75],[319,2.03,-2.46],[325,2.91,-1.14],[329,3.13,-.69],
     [333,1.43,-2.67],[337,-.92,-1.39],[340,-.94,.61],[344,-2.66,1.83]
   ]},
-  {file:'supporting',chapters:[[0,'Yard'],[10,'Garage'],[25,'Return to yard'],[34,'Workshop'],[52,'Plant'],[66,'Store'],[81,'Doors']],
+  {file:'outbuildings',chapters:[[0,'Yard'],[10,'Garage'],[25,'Return to yard'],[34,'Workshop'],[52,'Plant'],[66,'Store'],[81,'Doors']],
    track:[[0,-16,-9],[5,-19.2,-14.7],[11,-21.21,-13.38],[16,-25.1,-13.33],[22,-24,-12.12],
      [26,-21.2,-13.38],[32,-15.15,-14.3],[36,-15.15,-16.6],[42,-15.3,-20.1],[47,-14.5,-20.4],
      [54,-15.15,-22.6],[60,-15.3,-19.1],[65,-15.15,-14.6],[68,-10.72,-15.6],[74,-10.72,-17.2],
      [80,-10.72,-14.96],[84,-13.25,-12.4],[88,-14.37,-10.95]]},
-  {file:'outisde',chapters:[[0,'West gable'],[12,'Solar panels'],[22,'Glasshouse'],[36,'Orchard'],[54,'Steps'],
+  {file:'outside',chapters:[[0,'West gable'],[12,'Solar panels'],[22,'Glasshouse'],[36,'Orchard'],[54,'Steps'],
     [69,'Garage doors'],[76,'Workshop'],[93,'Bays'],[104,'North meadow'],[115,'Wood shelter'],[129,'Courtyard'],
     [169,'Gate'],[179,'Terrace'],[201,'East path'],[236,'Shelter'],[249,'Meadow'],[291,'Return'],
     [314,'Pens'],[327,'Store'],[356,'Lawn'],[369,'Flagpole'],[385,'Garden façade'],[395,'Greenhouse'],
@@ -87,7 +87,7 @@ function select(i){
   selection=i
   buttons.forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
   $('section').classList.toggle('wide',i===2)
-  video.src='../skovkobbel_2/'+videos[i].file+'.MOV'
+  video.src='../raw/skovkobbel-2/videos/'+videos[i].file+'.MOV'
   $('#chapters').replaceChildren(...videos[i].chapters.map(([time,name])=>{
     const btn=document.createElement('button')
     btn.textContent=stamp(time)+' '+name
