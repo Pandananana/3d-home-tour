@@ -4,6 +4,8 @@ Open [the home selector](dist/index.html) in a browser with WebGL 2. The selecto
 
 To share a single offline file, use [Skovkobbel 2.html](dist/Skovkobbel%202.html) or [The Thatched House.html](dist/The%20Thatched%20House.html). Each bundles Three.js and its own model. Skovkobbel also includes the listing photographs. The optional Nybolig link opens the live listing.
 
+For GitHub Pages, publish `dist/index.html`, `dist/lillebaeltvej-6/` and `dist/skovkobbel-2/` together. Each tour displays a loading bar while its `tour.js` downloads and prepares the first view. Skovkobbel loads images from its `photos/` folder when visitors open the gallery, a room photo or a guided stop.
+
 Select the house or **See inside** to open the ground floor. Choose a floor or select the stairs to move between levels. The viewing angle and scale stay the same when you switch floors. At Skovkobbel, cameras mark rooms with listing photos. Select a camera or its room to focus on it. Close the card to return to your previous view.
 
 Drag horizontally to rotate or vertically to tilt the camera all the way overhead. Scroll or pinch to zoom at the pointer or between your fingers. Shift-drag or use two fingers to pan in 3D. Use the reset arrow to reframe the model.

@@ -562,17 +562,17 @@ function openPhoto(i){
 }
 function grid(){
   album=photos
+  if(!$('#grid div').childElementCount)photos.forEach(({title,src},i)=>{
+    const thumb=document.createElement('button')
+    thumb.innerHTML='<img alt="" loading="lazy"><span></span>'
+    thumb.lastChild.textContent=title
+    thumb.firstChild.src=src
+    thumb.onclick=()=>openPhoto(i)
+    $('#grid div').append(thumb)
+  })
   $('#grid').hidden=false;$('#lightbox').hidden=true
   if(!gallery.open)gallery.showModal()
 }
-photos.forEach(({title,src},i)=>{
-  const thumb=document.createElement('button')
-  thumb.innerHTML='<img alt=""><span></span>'
-  thumb.lastChild.textContent=title
-  thumb.firstChild.src=src
-  thumb.onclick=()=>openPhoto(i)
-  $('#grid div').append(thumb)
-})
 $('#start').onclick=$('#tour').onclick=()=>startVisit(stops.findIndex(s=>s.level===level),true)
 $('#finish').onclick=finish
 $('#inside').onclick=actions.inside[1]
@@ -636,15 +636,22 @@ window.onkeydown=e=>{
   if(dir)guided?visit((current+n+dir)%n):orbit(18*dir,0)
   if(key==='ArrowUp'||key==='ArrowDown')orbit(0,key==='ArrowUp'?18:-18)
 }
-try{
-  init()
-  window.addEventListener('resize',resize)
-  canvas.addEventListener('webglcontextrestored',resize)
-}catch(error){
-  console.error(error)
-  renderer=null
-  $('aside').hidden=$('footer').hidden=$('#tour').hidden=true
-  $('#hint').textContent=photos.length?'3D requires WebGL 2. The photo gallery is still available.':'Open this tour in a browser with WebGL 2 to explore the house.'
-  document.body.classList.add('photos-only')
-  if(photos.length)grid()
+// Let the loading screen paint before the synchronous geometry and WebGL work.
+$('#loading span').textContent='Preparing the 3D view…'
+requestAnimationFrame(()=>requestAnimationFrame(startViewer))
+function startViewer(){
+  try{
+    init()
+    window.addEventListener('resize',resize)
+    canvas.addEventListener('webglcontextrestored',resize)
+  }catch(error){
+    console.error(error)
+    renderer=null
+    $('aside').hidden=$('footer').hidden=$('#tour').hidden=true
+    $('#hint').textContent=photos.length?'3D requires WebGL 2. The photo gallery is still available.':'Open this tour in a browser with WebGL 2 to explore the house.'
+    document.body.classList.add('photos-only')
+    if(photos.length)grid()
+  }finally{
+    $('#loading').remove()
+  }
 }

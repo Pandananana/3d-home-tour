@@ -185,3 +185,13 @@ dialog::backdrop{background:#11211cc2;backdrop-filter:blur(8px)}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 .photos-only #hint{display:block;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);text-align:center;white-space:normal;line-height:1.6}
+#loading~:is(main,header,aside,footer,#hint){visibility:hidden}
+#loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px}
+#loading .mark{display:block;width:76px;height:56px;stroke-width:1.5}
+#loading h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.045em;margin:14px 0 26px}
+#loading .track{width:min(220px,65vw);height:5px;background:#dae0d6;border-radius:6px;overflow:hidden}
+#loading .track::before{content:'';display:block;height:100%;width:40%;border-radius:inherit;background:var(--ink);animation:loading 1.2s ease-in-out infinite alternate}
+@keyframes loading{to{transform:translateX(150%)}}
+@media(prefers-reduced-motion:reduce){#loading .track::before{animation:none;width:100%}}
+#loading span{margin-top:14px;font-size:14px;color:#53635c;line-height:1.5}
+#loading button{margin-top:20px;padding:12px 24px;border-radius:24px;background:var(--ink);color:white}

@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { readFileSync,writeFileSync,mkdirSync } from 'node:fs'
+import { readFileSync,writeFileSync,mkdirSync,copyFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const read=file=>readFileSync(file,'utf8')
@@ -11,15 +11,19 @@ const houses=[
 let landing=read('src/homes.html')
 for(const house of houses){
   const {name,path,file,module,skov}=house
+  const dir='dist/'+path
+  mkdirSync(skov?dir+'/photos':dir,{recursive:true})
   // Only numbered originals from the listing may enter the public bundles.
   const listing=skov?JSON.parse(read('src/skovkobbel/listing.json')):{}
   const photos=Object.entries(listing).map(([number,[title,stop]])=>{
     if(!/^\d+$/.test(number))throw Error('Expected a listing photo number')
-    return {title,stop,src:image('photos/skovkobbel/'+number+'.jpg')}
+    const src='photos/'+number+'.jpg'
+    copyFileSync('photos/skovkobbel/'+number+'.jpg',dir+'/'+src)
+    return {title,stop,src}
   })
   const {outputFiles}=await build({
     entryPoints:['src/app.js'],bundle:true,minify:true,write:false,format:'iife',
-    alias:{'#tour':resolve('src/'+module+'.js')},define:{LISTING_PHOTOS:JSON.stringify(photos)}
+    alias:{'#tour':resolve('src/'+module+'.js')}
   })
   let page=read('src/index.html').replaceAll('The Thatched House',name)
   if(skov)page=page.replace('<body>','<body class="skov">')
@@ -27,12 +31,18 @@ for(const house of houses){
     .replace('<aside>',read('src/skovkobbel/map.html')+'<aside>')
     .replace(/<h1>Skovkobbel 2<\/h1>[\s\S]*?<\/dialog>/,read('src/skovkobbel/about.html')+'</dialog>')
     .replace(/<svg [^>]*class="mark".*?<\/svg>/,read('src/skovkobbel/mark.svg'))
-  const html=page.replace('/*style*/',()=>read('src/style.css'))
-    .replace('/*script*/',()=>outputFiles[0].text)
+  const mark=page.match(/<svg [^>]*class="mark".*?<\/svg>/)[0]
+  const html=page.replace('<!--loading-mark-->',mark).replace('/*style*/',()=>read('src/style.css'))
     .replace('<!--license-->',()=>'<!-- Three.js\n'+read('node_modules/three/LICENSE')+'-->')
-  mkdirSync('dist/'+path,{recursive:true})
-  writeFileSync('dist/'+file+'.html',html)
-  writeFileSync('dist/'+path+'/index.html',html.replace('id="brand">','id="brand"><a href="../index.html" title="All homes" aria-label="All homes"></a>'))
+  // The site can start before any photo downloads. Only single-file exports
+  // carry the entire gallery inside the script.
+  const script=items=>'const LISTING_PHOTOS='+JSON.stringify(items)+';\n'+outputFiles[0].text
+  writeFileSync(dir+'/tour.js',script(photos))
+  writeFileSync(dir+'/index.html',html
+    .replace('id="brand">','id="brand"><a href="../index.html" title="All homes" aria-label="All homes"></a>')
+    .replace('<!--viewer-->','<script defer src="tour.js" onerror="showLoadError()"></script>'))
+  const embedded=photos.map(p=>({...p,src:image(dir+'/'+p.src)}))
+  writeFileSync('dist/'+file+'.html',html.replace('<!--viewer-->',()=>'<script>'+script(embedded)+'</script>'))
   landing=landing.replace('COVER-'+path,()=>image(house.cover))
 }
 writeFileSync('dist/index.html',landing)

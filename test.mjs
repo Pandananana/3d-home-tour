@@ -8,7 +8,7 @@ const jpeg=path=>readFileSync('photos/'+path+'.jpg').toString('base64')
 const listing=Array.from({length:27},(_,i)=>jpeg('skovkobbel/'+(i+1)))
 for(const [file,expected] of [
  ['index',[listing[0],jpeg('lillebaeltvej-model')]],
- ['Skovkobbel 2',listing],['skovkobbel-2/index',listing],
+ ['Skovkobbel 2',listing],['skovkobbel-2/index',[]],
  ['The Thatched House',[]],['lillebaeltvej-6/index',[]]
 ]){
  const html=readFileSync('dist/'+file+'.html','utf8')
@@ -16,6 +16,12 @@ for(const [file,expected] of [
  assert.equal(images.length,expected.length,file)
  for(const img of expected)assert(images.includes(img),'Unexpected photo source in '+file)
 }
+const web='dist/skovkobbel-2/'
+const viewer=readFileSync(web+'tour.js','utf8')
+assert(!viewer.includes('data:image/jpeg'))
+assert(viewer.length+readFileSync(web+'index.html').length<1_000_000)
+const paths=Array.from(viewer.matchAll(/"src":"(photos\/[^"]+)"/g),match=>match[1])
+assert.deepEqual(paths.map(path=>readFileSync(web+path).toString('base64')),listing)
 mkdirSync('checks',{recursive:true})
 const browser=await chromium.launch({
   executablePath:process.env.CHROMIUM_PATH,
@@ -23,9 +29,42 @@ const browser=await chromium.launch({
   args:['--enable-unsafe-swiftshader']
 })
 try{
+ await testLoading(browser)
  await testSkovkobbel(browser)
  if(!process.argv.includes('--skovkobbel'))await testOriginal(browser)
 }finally{await browser.close()}
+
+async function testLoading(browser){
+ const page=await browser.newPage({viewport:{width:390,height:844}})
+ const images=[]
+ let fail=true,release
+ const pause=new Promise(resolve=>{release=resolve})
+ await page.route('https://tour.test/**',async route=>{
+   const file=new URL(route.request().url()).pathname.slice(1)
+   if(file==='tour.js'&&fail){
+     await pause
+     return route.abort()
+   }
+   if(file.startsWith('photos/'))images.push(file)
+   return route.fulfill({path:web+file})
+ })
+ await page.goto('https://tour.test/index.html',{waitUntil:'commit'})
+ await page.waitForSelector('#loading .track')
+ assert(!await page.isVisible('#inside'))
+ await page.screenshot({path:'checks/loading.png'})
+ release()
+ await page.waitForSelector('#loading button')
+ fail=false
+ await page.click('#loading button')
+ await page.waitForSelector('#inside')
+ assert(!await page.isVisible('#loading'))
+ assert.deepEqual(images,[])
+ await page.click('#start')
+ await page.locator('#preview img').evaluate(el=>el.decode())
+ assert.deepEqual(images,['photos/17.jpg'])
+ await page.close()
+ console.log('Passed delayed loading, retry, and on-demand listing photos.')
+}
 
 async function testOriginal(browser){
  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'})
@@ -35,6 +74,7 @@ async function testOriginal(browser){
  page.on('request',r=>{if(r.url().startsWith('http'))errors.push('network: '+r.url())})
  page.setDefaultTimeout(4000)
  await page.goto(pathToFileURL('dist/The Thatched House.html').href)
+  await page.waitForSelector('#inside')
  const snap=async name=>{
    await page.waitForTimeout(270)
    await page.screenshot({path:'checks/'+name+'.jpg',quality:93})

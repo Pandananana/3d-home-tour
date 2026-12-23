@@ -7,6 +7,23 @@
 <style>/*style*/</style>
 </head>
 <body>
+<div id="loading" role="status">
+  <!--loading-mark-->
+  <h1 id="loading-title">The Thatched House</h1>
+  <div class="track" aria-hidden="true"></div>
+  <span>Loading 3D tour…</span>
+  <button hidden onclick="location.reload()">Try again</button>
+</div>
+<noscript><style>#loading{display:none}</style>Enable JavaScript in your browser to view the 3D house.</noscript>
+<script>
+function showLoadError(){
+  const loading=document.getElementById('loading')
+  if(!loading)return
+  loading.querySelector('.track').hidden=true
+  loading.querySelector('span').textContent='The tour could not load. Check your connection and try again.'
+  loading.querySelector('button').hidden=false
+}
+</script>
 <main id="stage">
 <canvas tabindex="0" aria-label="3D house. Drag to orbit, shift-drag to pan and scroll to zoom. Use arrow keys to rotate and plus or minus to zoom."></canvas>
 <div id="hover" hidden></div>
@@ -68,8 +85,7 @@
 <button id="left" data-icon="prev" aria-label="Previous photo"></button><button id="right" data-icon="next" aria-label="Next photo"></button></div>
 </div>
 </dialog>
-<noscript>Enable JavaScript in your browser to view the 3D house.</noscript>
-<script>/*script*/</script>
+<!--viewer-->
 <!--license-->
 </body>
 </html>
