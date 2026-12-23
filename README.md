@@ -1,24 +1,35 @@
-# The Thatched House
+# Interactive house tours
 
-Open [the standalone tour](dist/The%20Thatched%20House.html) in a modern browser with WebGL 2 enabled. The file includes Three.js, the model and 18 photographs. It works offline. Only this HTML file needs to be shared. For web hosting, it can also be served as a static index.html.
+Open [the home selector](dist/index.html) in a browser with WebGL 2. The selector links to [Skovkobbel 2](dist/skovkobbel-2/index.html) and [Lillebæltvej 6](dist/lillebaeltvej-6/index.html). The back arrow by each address returns to the selector. For a static website, serve the selector and both address directories from the same root.
 
-Choose an exterior or floor view, then drag to rotate, scroll or pinch to zoom, and Shift-drag or use two fingers to pan. Select a camera to visit that space. Select the photograph to enlarge it. Left and right arrow keys move through the stops. Escape closes a dialog or returns to the floor overview.
+To share a single offline file, use [Skovkobbel 2.html](dist/Skovkobbel%202.html) or [The Thatched House.html](dist/The%20Thatched%20House.html). Each bundles Three.js, its own model and its photographs. The optional Nybolig link opens the live listing.
 
-## Compare with the original recording
+Drag to rotate, scroll or pinch to zoom, and Shift-drag or use two fingers to pan. Choose **Photos** to browse the gallery or **Start guided tour** to visit the stops. Select the photograph to enlarge it. Left and right arrow keys move through the stops. Escape closes a dialog or returns to the overview.
 
-Open [the private walkthrough review](review/index.html) locally in Chrome with the original IMG_8060.MOV in the project root. Use the chapters or the video timeline to revisit a doorway. The Original and Floor plan buttons switch between the initial model and the PDF-based layout. The review aligns the estimated camera track to each view. The arrow shows where the phone was pointing. Do not publish this review or the original video.
+## Skovkobbel 2
 
-## Accuracy and privacy
+- Exterior shows the main house and the immediate garden. Ground floor and Upper floor lower the walls to show the rooms. The model keeps fitted features and omits movable furniture.
+- Outbuildings shows the workshop, garage and stores. Use **Show interior** to remove the roofs.
+- Grounds follows the terrain from the north meadow past the east path and field shelter to the forest. **Walking route** toggles a yellow trace based on the KML and footage. Coast shows the adjoining fields, forest and sea. The compass follows the view and the scale measures horizontal distances on screen.
+- The [listing](https://www.nybolig.dk/villa/6440/skovkobbel/n210002/n2100020000591) gives 7,294 m². The tour omits the property outline. Changes in the vegetation show the approximate garden and field margins.
+- See [the reconstruction notes](reconstruction/skovkobbel.md) for sources and approximations. The tour contains 13 supplied photographs and 27 selected stills. Some equipment and belongings are visible. Review image permissions and contents before publishing.
 
-The plan gives an outside footprint of 19.25 × 8.20 m. The model retains the owner’s 2.5 m eaves height. Both cutaways follow the supplied floor plan, rotated to put the courtyard at the bottom. The walkthrough identifies room uses where the drawing has generic or conflicting labels. It also shows the sitting room and wardrobe entrances missing from the drawing. The PDF marks measurements as indicative.
+### Private review
 
-The cutaways shorten walls for visibility. Furniture, roof slopes and landscaping are approximate. The site base does not mark a property boundary. The separate garage is outside the model. The estimated camera path in the private review can drift at the landing and dining table. See the [reconstruction notes](reconstruction/README.md).
+Open [the local review](review/skovkobbel.html) after building, with the original folder at `skovkobbel_2/`. Choose Main house, Outbuildings or Outside, then a chapter, or scrub the original video. The dot interpolates between visually identified locations. The outdoor track uses the owner's rough route with the turns at the steps, gates and shelter adjusted from the video. The positions are estimates, especially during turns, stairs and pauses.
 
-The standalone tour omits the source PDF and its address. Only selected, cropped or colour-adjusted stills from the video are included. The original MOV contains GPS metadata and audio. Keep it private. Review the rooms and personal belongings visible in the photographs before publishing.
+## Lillebæltvej 6 · The Thatched House
+
+The plan gives an outside footprint of 19.25 × 8.20 m. The model retains the owner’s 2.5 m eaves height. Both cutaways follow the supplied floor plan, rotated to put the courtyard at the bottom. The walkthrough identifies room uses where the drawing has generic or conflicting labels and shows two additional entrances.
+
+The cutaways shorten walls for visibility. Furniture, roof slopes and landscaping are approximate. The site base does not mark a property boundary. The separate garage is outside the model. See the [reconstruction notes](reconstruction/README.md).
+
+The [local review](review/index.html) requires IMG_8060.MOV in the project root. The Original and Floor plan buttons switch between the initial model and PDF layout. The arrow shows the phone direction. The estimated track can drift at the landing and dining table. The standalone page includes the address and 18 stills.
 
 ## Development
 
-- Run `npm ci` and `npm run build` to regenerate the standalone file from `src/` and `photos/`. No video or network connection is needed to build once the packages are installed.
-- Edit `src/model.js` for geometry. X follows the long side, positive Z points toward the front entrance, and each level uses a local Y datum. The camera locations and captions are in `src/app.js`.
-- To re-extract the reviewed stills, run `python3 extract.py` with FFmpeg installed and the original IMG_8060.MOV in the project root. Review any changed frames, including reflections, before rebuilding.
-- Run `npm test` after building. Playwright uses Chromium or local Chrome on macOS. Set `CHROMIUM_PATH` for a custom executable or run `npx playwright install chromium`. Test screenshots go to `checks/`.
+- Run `npm ci`, then `npm run build`. Building from the checked-in images and local geometry needs no videos or network connection after installation.
+- Run `npm test` after building. Playwright uses Chromium or local Chrome on macOS. Set `CHROMIUM_PATH` for a custom executable or run `npx playwright install chromium`. Screenshots go to `checks/`.
+- The shared viewer, styles and drawing helpers are in `src/app.js`, `src/style.css` and `src/drawing.js`. Skovkobbel's models, captions and viewpoints live in `src/skovkobbel/`. Lillebæltvej uses `src/model.js` and `src/lillebaeltvej.js`.
+- To regenerate the selected stills locally, install FFmpeg and run `python3 reconstruction/skovkobbel.py` or `python3 extract.py` from the repository root. The Skovkobbel script also regenerates the local map coordinates from the KML. Review changed stills before rebuilding.
+- Keep `review/`, `checks/`, raw map files, source photos and recordings private. Recordings include audio, people or location metadata. Only the generated tour pages and home selector are intended for sharing.

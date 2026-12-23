@@ -1,3 +1,4 @@
+import {testSkovkobbel} from './test-skovkobbel.mjs'
 import { chromium } from 'playwright'
 import { pathToFileURL } from 'node:url'
 import { mkdirSync, existsSync } from 'node:fs'
@@ -9,6 +10,11 @@ const browser=await chromium.launch({
   args:['--enable-unsafe-swiftshader']
 })
 try{
+ await testSkovkobbel(browser)
+ if(!process.argv.includes('--skovkobbel'))await testOriginal(browser)
+}finally{await browser.close()}
+
+async function testOriginal(browser){
  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'})
  const errors=[]
  page.on('pageerror',e=>{errors.push(e);console.error(e)})
@@ -118,4 +124,4 @@ try{
  assert.equal(await page.textContent('#card h2'),'Side terrace')
  assert.deepEqual(errors,[])
  console.log('Passed 18 stops, floor views, orbit, overlay controls and photo gallery offline.')
-}finally{await browser.close()}
+}

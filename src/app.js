@@ -1,8 +1,11 @@
 import * as T from 'three'
-import {buildModels,length as houseLength,width as houseWidth} from './model.js'
+import {buildModels,length as houseLength,width as houseWidth,route,views} from '#tour'
 const $=s=>document.querySelector(s)
 const $$=s=>[...document.querySelectorAll(s)]
 const icons={
+ garage:'M2 21V7l10-5 10 5v14H2M6 21V10h12v11M6 14h12M6 17h12',
+ waves:'M2 7q2 3 5 0t5 0t5 0t5 0M2 12q2 3 5 0t5 0t5 0t5 0M2 17q2 3 5 0t5 0t5 0t5 0',
+ tree:'M12 2l7 9h-3l5 7H3l5-7H5zM12 18v4',
  home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',
  ground:'M2 12 12 6l10 6-10 6zM2 16l10 6 10-6M2 8l10-6 10 6',
  upper:'M2 8 12 2l10 6-10 6zM2 12l10 6 10-6M2 16l10 6 10-6',
@@ -24,27 +27,7 @@ const icons={
 const icon=id=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'
 $$('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
 
-// Photo anchors and preferred azimuths for the guided route.
-const stops=[
- ['front','Courtyard',0,.14,.05,5.98,.29,'Three dormers rise from the thatch on each side of the roof.'],
- ['terrace','Side terrace',0,11.4,.05,1.73,1.28,'The paved terrace connects the utility room and kitchen.'],
- ['garden','Garden terrace',0,4.91,.07,-7.18,2.79,'A stone path runs between the house and the paved terrace. Low beds frame three sides.'],
- ['utility','Utility room',1,7.87,.39,2.69,.62,'The side entrance opens onto tiled floors and laundry storage.'],
- ['kitchen','Kitchen',1,6.94,1,-1.16,.46,'The island faces a run of window seats and the garden.'],
- ['dining','Dining room',1,-.65,.89,-2.01,-.37,'Double doors lead to the long dining table below the gallery.'],
- ['reading','Reading nook',1,-4.86,.53,-2.37,-.46,'An armchair beside the windows faces the wood stove.'],
- ['guest','Bedroom',1,-7.45,.81,-2.18,-.13,'Corner windows bring light in from two sides.'],
- ['office','Study',1,-7.7,.37,2.08,-.67,'A workspace and a single bed share this corner room.'],
- ['hall','Entrance hall',1,-.83,.25,2.23,-.15,'Glazed doors connect the tiled entrance to the dining room.'],
- ['shower','Shower room',1,-4.14,.43,2.15,.72,'A curved corner shower sits beside the front window.'],
- ['snug','Sitting room',1,2.83,.39,1.99,.42,'A separate sitting room looks out over the courtyard.'],
- ['stairs','Staircase',1,-2.66,1.88,.39,.58,'Wooden treads and a white balustrade lead to the loft.'],
- ['gallery','Gallery',2,-2.31,.55,1.36,.64,'The landing overlooks the dining area below.'],
- ['loft','Loft lounge',2,-7.3,.62,-.12,-.42,'A corner sofa sits under the eaves by the gable windows.'],
- ['bath','Bathroom',2,3.04,.64,1.34,.75,'A freestanding bath and a separate shower sit under the sloping roof.'],
- ['bedroom','Upper bedroom',2,7.72,.8,.86,2.81,'Two gable windows light the bedroom at the terrace end.'],
- ['wardrobe','Dressing room',2,2.76,.67,-1.02,.12,'A curtained opening leads to clothes storage under the slope.']
-].map(([id,name,level,x,y,z,az,note])=>({id,name,level,point:new T.Vector3(x,y,z),az,note}))
+const stops=route.map(([id,name,level,x,y,z,az,note])=>({id,name,level,point:new T.Vector3(x,y,z),az,note}))
 const levels=$$('nav button')
 const n=stops.length
 const canvas=$('canvas')
@@ -73,7 +56,7 @@ function init(){
   sun.shadow.normalBias=.016
   sun.shadow.bias=-.00014
   Object.assign(sun.shadow.camera,{left:-17,right:17,top:15,bottom:-15,near:1,far:70})
-  scene.add(sun)
+  scene.add(sun,sun.target)
   const shade=document.createElement('canvas')
   shade.width=1024;shade.height=640
   const ctx=shade.getContext('2d')
@@ -89,7 +72,23 @@ function init(){
   scene.userData.base=ground
   resize()
 }
+function propertyView(top=false){
+  const {x,y,z,az,angle,w,d}=views[level]
+  const rotate=(w>d)===mobile()
+  const overhead=rotate?-Math.PI/2:0
+  return {x,y,z,zoom:1,angle:top?Math.PI/2-.0001:mobile()?Math.max(.72,angle):angle,
+    az:top?overhead:mobile()?(rotate?-1.4:-.11):az}
+}
+function propertyScale(){
+  const {w,d}=views[level]
+  const {az,angle}=propertyView()
+  const a=Math.abs(Math.sin(az)),b=Math.abs(Math.cos(az))
+  const extent=(d*b+w*a)*Math.sin(angle)+[7,2.8,1.8,2.2,11,18][level]*Math.cos(angle)
+  const space=height-(height<=550?126:mobile()?322:width<1050?277:225)
+  return Math.min(width*.9/(w*b+d*a),Math.max(space,150)/extent)
+}
 function home(){
+  if(views)return propertyView()
   return level===0?{x:0,y:1.65,z:-1.75,az:mobile()?.97:.48,angle:mobile()?.59:.39,zoom:1}:
     {x:0,y:.67,z:0,az:mobile()?1.19:.21,angle:mobile()?1.09:.987,zoom:1}
 }
@@ -98,6 +97,15 @@ function resize(){
   renderer.setSize(width,height,false)
   if(current===-1)changeLevel(level)
   else visit(current,true)
+}
+function showInterior(cut){
+  const [exterior,interior]=models[3].children
+  exterior.visible=!cut
+  interior.visible=cut
+  const btn=$('#roof')
+  btn.setAttribute('aria-pressed',cut)
+  btn.innerHTML=icon(cut?'garage':'ground')+(cut?'Show roofs':'Show interior')
+  renderer.shadowMap.needsUpdate=true
 }
 function changeLevel(l){
   level=l
@@ -110,11 +118,29 @@ function changeLevel(l){
     m.visible=i===l
     levels[i].setAttribute('aria-pressed',i===l)
   })
-  scene.userData.base.position.set(level?.12:0,[-1.13,-.31,-2.93][level],level?-.12:-1.75)
-  scene.userData.base.material.opacity=level===2?.37:1
-  const footprint=[[28*houseLength/20,17.5*houseWidth/8],[houseLength,houseWidth],[18.8,4.6]][level]
-  scene.userData.base.scale.set(footprint[0]/26,footprint[1]/14,1)
-  sun.position.set(-9,l===0?16:28,13)
+  if(views){
+    const {x,z,w,d,shadow:r}=views[l]
+    const base=scene.userData.base
+    base.position.set(x,[-3,-.31,-2.97,-2.98,-10.23,-23.53][l],z)
+    base.scale.set(w/26,d/14,1)
+    base.material.opacity=l===2?.45:1
+    sun.target.position.set(x,0,z)
+    sun.position.set(x-r*.67,r*(l===0?1.45:2),z+r*.87)
+    Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:.1,far:r*4})
+    sun.shadow.camera.updateProjectionMatrix()
+    sun.shadow.normalBias=r*.0009
+    camera.far=r*9
+    $('#roof').hidden=l!==3
+    if(l===3)showInterior(false)
+    $('#legend').hidden=l!==4
+    $('#walk').hidden=l!==4
+  }else{
+    scene.userData.base.position.set(level?.12:0,[-1.13,-.31,-2.93][level],level?-.12:-1.75)
+    scene.userData.base.material.opacity=level===2?.37:1
+    const footprint=[[28*houseLength/20,17.5*houseWidth/8],[houseLength,houseWidth],[18.8,4.6]][level]
+    scene.userData.base.scale.set(footprint[0]/26,footprint[1]/14,1)
+    sun.position.set(-9,l===0?16:28,13)
+  }
   renderer.shadowMap.needsUpdate=true
   cancelAnimationFrame(frame)
   Object.assign(params,home())
@@ -129,15 +155,43 @@ function draw(){
   const space=height-(height<=550?93:compact?234:height*.22)
   let scale=out?Math.min(width/(compact?33:36),space/(compact?27:17)):
     Math.min(width/(compact?16.8:24.4),space/(compact?24.5:12.8))
+  if(views)scale=propertyScale()
   unit=scale*zoom
-  const offset=current>=0? (compact?-22:height<=550?-16:-43):compact?-18:7
-  camera.position.set(Math.sin(az)*ct,Math.sin(angle),Math.cos(az)*ct).multiplyScalar(64).add(focus)
+  let offset=current>=0?(compact?-22:height<=550?-16:-43):compact?-18:7
+  if(views){
+    offset=current>=0?(compact?-25:height<=550?-16:-47):compact?-6:width<1050&&height>550?30:7
+    if(level>=3&&current<0)offset+=compact?18:20
+  }
+  camera.position.set(Math.sin(az)*ct,Math.sin(angle),Math.cos(az)*ct).multiplyScalar(views?views[level].shadow*4:64).add(focus)
   camera.lookAt(focus)
   camera.left=-width/2/unit;camera.right=-camera.left
   camera.top=(height/2+offset)/unit;camera.bottom=(-height/2+offset)/unit
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)
   $('#top').setAttribute('aria-pressed',angle>1.56)
+  if(views){
+    $('#compass').hidden=level<4||current>=0
+    if(level>=4){
+      // Project geographic north into the tilted orthographic view.
+      const direction=az+20.5*Math.PI/180
+      const rotation=Math.atan2(Math.sin(direction),Math.sin(angle)*Math.cos(direction))
+      $('#compass svg').style.transform='rotate('+rotation+'rad)'
+      const meters=[100,50,20,10,5,2,1,.5,.2].find(m=>m*unit<=(compact?66:103))||.1
+      $('#compass b').textContent=meters+' m'
+      $('#compass b').style.width=(meters*unit)+'px'
+    }
+    $('#mapLabels').hidden=level<4||current>=0
+    $('#legend').hidden=level!==4||current>=0
+    $$('#mapLabels span').forEach((el,i)=>{
+      const coast=compact?[397,-20,68]:[403,-20,0]
+      const forest=level===4?[0,7,118]:[192,0,141]
+      const p=new T.Vector3(...(i?coast:forest)).project(camera)
+      el.hidden=i===1&&level===4
+      el.style.left=(1+p.x)*width/2+'px'
+      el.style.top=(1-p.y)*height/2+'px'
+    })
+    return
+  }
   const used=[]
   for(let [i,stop] of stops.entries()){
     let el=stop.pin
@@ -176,18 +230,19 @@ function update(){
   frame=requestAnimationFrame(draw)
 }
 function zoom(f){
-  params.zoom=clamp(params.zoom*f,.42,6)
+  params.zoom=clamp(params.zoom*f,.42,views&&level>=4?34:6)
   update()
 }
 function pan(dx,dy){
   const a=params.az,b=Math.sin(params.angle)
-  params.x=clamp(params.x-(dx*Math.cos(a)+dy*Math.sin(a)*b)/unit,-15,15)
-  params.z=clamp(params.z+(dx*Math.sin(a)-dy*Math.cos(a)*b)/unit,-9,9)
+  const {x,z,w,d}=views?views[level]:{x:0,z:0,w:30,d:18}
+  params.x=clamp(params.x-(dx*Math.cos(a)+dy*Math.sin(a)*b)/unit,x-w/2,x+w/2)
+  params.z=clamp(params.z+(dx*Math.sin(a)-dy*Math.cos(a)*b)/unit,z-d/2,z+d/2)
   update()
 }
 function orbit(dx,dy){
   params.az-=dx*.007
-  params.angle=clamp(params.angle+dy*.007,level?.29:.07,Math.PI/2-.0001)
+  params.angle=clamp(params.angle+dy*.007,views&&level>=4?.17:level?.29:.07,Math.PI/2-.0001)
   update()
 }
 const pointers=new Map()
@@ -216,8 +271,10 @@ function caption(el,i){
   let s=stops[i]
   $(el+' small').textContent=levels[s.level].textContent+'  ·  '+String(i+1).padStart(2,'0')+' / '+n
   $(el+' h2').textContent=s.name
-  $(el+' img').src=STILLS[s.id]
-  $(el+' img').alt=s.name+' from the walkthrough'
+  const img=$(el+' img')
+  img.onload=()=>img.classList.toggle('portrait',img.naturalHeight>img.naturalWidth)
+  img.src=STILLS[s.id]
+  $(el+' img').alt=s.name
 }
 function visit(i,instant=false){
   const stop=stops[i]
@@ -230,6 +287,16 @@ function visit(i,instant=false){
   if(!renderer){openPhoto(i);return}
   const {x,y,z}=stop.point
   const ext=level===0
+  if(views){
+    const preset=views[level].stops?.[stop.id]
+    if(level===3)showInterior(!preset?.roof)
+    const angle=preset?.angle??[.43,1.02,1.12,.93,.86,1.03][level]
+    const span=preset?.span??[29,11,10,17,48,380][level]
+    const zoom=Math.min(width/(mobile()?span*.73:span),(height-(mobile()?270:161))/(span*.58))/propertyScale()
+    const aim=preset?.aim??(ext?{x:x*.76,y:2.53,z:z*.59}:{x,y,z})
+    animate({...aim,az:stop.az,angle,zoom},instant)
+    return
+  }
   if(i===2){
     animate({x:3.8,y:1.38,z:-5.75,az:stop.az,angle:.69,zoom:mobile()?1.78:1.42},instant)
     return
@@ -248,12 +315,14 @@ function grid(){
   if(!gallery.open)gallery.showModal()
 }
 stops.forEach((stop,i)=>{
-  const btn=stop.pin=document.createElement('button')
-  btn.className='pin'
-  btn.innerHTML=icon('camera')+'<span>'+stop.name+'</span>'
-  btn.setAttribute('aria-label',stop.name+' photo stop')
-  btn.onclick=()=>current===i?openPhoto(i):visit(i)
-  $('#pins').append(btn)
+  if(!views){
+    const btn=stop.pin=document.createElement('button')
+    btn.className='pin'
+    btn.innerHTML=icon('camera')+'<span>'+stop.name+'</span>'
+    btn.setAttribute('aria-label',stop.name+' photo stop')
+    btn.onclick=()=>current===i?openPhoto(i):visit(i)
+    $('#pins').append(btn)
+  }
   let thumb=document.createElement('button')
   thumb.innerHTML='<img alt=""><span>'+stop.name+'</span>'
   thumb.firstChild.src=STILLS[stop.id]
@@ -279,9 +348,22 @@ $$('dialog').forEach(el=>el.onclick=e=>{
   let r=el.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el.close()
 })
-$('#labels').onclick=()=>{
+if(views)$('#labels').remove()
+else $('#labels').onclick=()=>{
   showPins=!showPins
   $('#labels').setAttribute('aria-pressed',showPins)
+  draw()
+}
+if(views)$('#roof').onclick=()=>{
+  const cut=!models[3].children[1].visible
+  showInterior(cut)
+  if(current<0)animate({angle:cut?1.04:.57})
+  else draw()
+}
+if(views)$('#walk').onclick=()=>{
+  const path=models[4].getObjectByName('walk')
+  path.visible=!path.visible
+  $('#walk').setAttribute('aria-pressed',path.visible)
   draw()
 }
 $('#reset').onclick=()=>changeLevel(level)
@@ -289,6 +371,13 @@ $('#top').onclick=()=>{
   const portrait=mobile()
   if(params.angle>1.56)current>=0?visit(current):animate(home())
   else {
+    if(views){
+      const top=propertyView(true),{w,d}=views[level]
+      const [u,v]=top.az?[d,w]:[w,d]
+      top.zoom=Math.min(width*.9/u,(height-(height<=550?131:mobile()?331:248))/v)/propertyScale()
+      animate(top)
+      return
+    }
     const scale=unit/params.zoom
     const siteZoom=portrait?Math.min(1.45,(height-247)/(scale*28)):Math.min(1.1,height*.76/(scale*17.5))
     animate({...home(),az:portrait?Math.PI/2:0,angle:Math.PI/2-.0001,zoom:level?(portrait?1.04:.98):siteZoom})

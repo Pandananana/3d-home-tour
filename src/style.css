@@ -153,3 +153,89 @@ body.closeup #brand::before{content:"";position:absolute;inset:-5px -14px;backgr
  aside{display:grid;transform:none;right:10px}
  .tool{display:grid}
 }
+
+#brand:has(a){pointer-events:auto;position:relative;padding-left:26px}
+#brand a{position:absolute;inset:0;display:flex;align-items:center;color:inherit;text-decoration:none}
+#brand a::before{content:"‹";font:28px Georgia,serif}
+#brand:has(a):hover{color:#58806b}
+.skov nav button{padding:0 clamp(10px,1vw,20px);gap:7px}
+.skov #preview img{height:127px;object-fit:cover}
+.skov #grid img{aspect-ratio:1.56;object-fit:cover}
+.skov #lightbox img{height:calc(87dvh - 98px)}
+.skov #about a{color:var(--ink)}
+#mapLabels{pointer-events:none}
+#mapLabels span,#legend{display:flex;align-items:center;position:absolute;border-radius:32px;white-space:nowrap;background:#fffefaf2;padding:8px 14px;box-shadow:var(--shadow);font-size:13px}
+#mapLabels span{transform:translate(-50%,-50%);background:#183b34db;color:white}
+#legend{top:calc(var(--edge) + 61px);left:50%;transform:translateX(-50%);gap:10px;padding:5px 13px}
+#walk{display:flex;align-items:center;gap:8px;min-height:27px}
+#walk:before{content:"";width:19px;height:4px;background:#f9c12c;border-radius:9px}
+#walk{font-size:inherit;border-radius:30px;background:#efece1;padding:3px 10px}
+#walk[aria-pressed=true]{color:white;background:var(--ink)}
+@media(max-width:1280px){
+ .skov nav svg{display:none}
+ .skov #photos span{display:none}
+ .skov #photos{width:44px;padding:0}
+ .skov #brand{font-size:21px}
+}
+@media(max-width:1049px) and (min-height:551px){
+ .skov nav{top:59px}
+ #legend{top:calc(var(--edge) + 116px)}
+}
+@media(max-width:900px){
+ .skov #preview img{height:90px}
+}
+@media(max-width:620px){
+ .skov nav{display:grid;grid-template-columns:repeat(3,1fr);width:95vw;max-width:420px;border-radius:25px;top:47px}
+ .skov nav button{padding:0 5px;height:32px}
+ .skov #brand{font-size:19px}
+ .skov #photos{width:36px}
+ .skov #preview img{height:64px}
+ .skov h2{font-size:17px}
+ #legend{top:143px;font-size:11px}
+ #mapLabels span{font-size:11px;padding:6px 9px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .skov #brand{display:none}
+ .skov nav{left:0;transform:none;display:flex;width:auto;max-width:calc(100vw - 164px);top:0}
+ .skov nav button{font-size:11px;padding:0 6px}
+ .skov .group{margin-left:auto}
+ .skov #preview img{height:52px}
+ #legend{top:55px;font-size:11px}
+}
+#roof{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--edge) + 66px);border-radius:32px;padding:10px 16px;font-size:13px;background:var(--paper);box-shadow:var(--shadow)}
+#roof:hover{background:#e8ebe2}
+#roof svg{width:17px;height:17px}
+.skov #preview:has(.portrait){background:#e8e5dd}
+.skov #preview img.portrait{object-fit:contain;width:120px}
+@media(max-width:1049px) and (min-height:551px){
+ #roof{top:calc(var(--edge) + 118px)}
+}
+@media(max-width:620px){
+ .skov #preview img.portrait{width:18vw;object-fit:cover}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #roof{top:55px}
+ .skov #preview img.portrait{width:70px}
+}
+#compass{position:absolute;display:flex;align-items:center;gap:14px;left:var(--edge);top:calc(var(--edge) + 70px);background:#fffefae8;border-radius:16px;padding:8px 15px 9px;box-shadow:var(--shadow);font-size:11px;pointer-events:none}
+#compass span{display:grid;justify-items:center;font-weight:600;gap:2px}
+#compass svg{width:19px;height:19px}
+#compass b{text-align:center;line-height:1.1;white-space:nowrap;padding-bottom:5px;border:solid currentColor;border-width:0 1px 2px}
+@media(max-width:1049px){
+ #compass{top:calc(var(--edge) + 119px)}
+}
+@media(max-width:700px){
+ #compass{top:auto;left:9px;bottom:175px;padding:6px 9px;gap:6px;font-size:10px}
+ #compass span{display:flex}
+ #compass svg{width:16px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #compass{top:auto;bottom:10px}
+}
+@media(min-width:1281px) and (max-width:1370px){
+ .skov nav button{padding:0 10px}
+}
+@media(max-width:560px) and (orientation:landscape){
+ .skov nav{max-width:calc(100vw - 95px)}
+ .skov nav button{font-size:10px;padding:0 4px}
+}

@@ -8,3 +8,7 @@ checks/
 __pycache__/
 
 /floorplan.pdf
+
+# Private source material. Only reviewed, metadata-free images are built.
+/skovkobbel_2/
+/review/skovkobbel.html
